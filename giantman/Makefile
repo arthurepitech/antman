@@ -9,6 +9,8 @@ NAME	=	giantman
 
 SRC		+=	src/main.c				\
 			src/giantman.c			\
+			src/load_file_in_mem.c 	\
+			src/check_compression.c \
 
 OBJ		+=	$(SRC:.c=.o)
 

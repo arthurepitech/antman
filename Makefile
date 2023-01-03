@@ -10,14 +10,16 @@ all:
 	$(MAKE)  -C ./giantman
 
 clean:
+	rm -f *.data
+	rm -f *.log
 	$(MAKE) clean -C ./antman
 	$(MAKE) clean -C ./giantman
 
-fclean:
+fclean: clean
 	$(MAKE) fclean -C ./antman
 	$(MAKE) fclean -C ./giantman
 
-re:
+re: clean fclean all
 	$(MAKE) re -C ./antman
 	$(MAKE) re -C ./giantman
 

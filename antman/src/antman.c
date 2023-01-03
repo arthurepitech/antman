@@ -6,9 +6,13 @@
 */
 
 #include "../include/antman.h"
+#include <stddef.h>
 
 int antman(char *filepath)
 {
-    my_putstr("COMPRESSED DATA\n");
+    char *content = load_file_in_mem(filepath);
+    if (content == NULL)
+        return 84;
+    my_putstr(content);
     return 0;
 }
