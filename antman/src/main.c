@@ -5,7 +5,7 @@
 ** main
 */
 
-#include "../include/antman.h"
+#include "../../include/antman.h"
 
 int main(int ac, char **av)
 {

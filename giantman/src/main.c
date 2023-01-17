@@ -5,7 +5,7 @@
 ** main
 */
 
-#include "../include/giantman.h"
+#include "../../include/giantman.h"
 
 int main(int ac, char **av)
 {

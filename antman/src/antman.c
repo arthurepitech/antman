@@ -5,7 +5,7 @@
 ** antman
 */
 
-#include "../include/antman.h"
+#include "../../include/antman.h"
 #include <stddef.h>
 
 int antman(char *filepath)
@@ -13,6 +13,9 @@ int antman(char *filepath)
     char *content = load_file_in_mem(filepath);
     if (content == NULL)
         return 84;
-    my_putstr(my_putcstr(content));
+    char **file = my_str_to_word_array(filepath, '.');
+    my_show_word_array(file);
+    my_putstr(file[1]);
+    // my_putstr(my_putcstr(content));
     return 0;
 }

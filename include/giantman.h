@@ -7,7 +7,7 @@
 
 #ifndef GIANTMAN_H_
     #define GIANTMAN_H_
-    #include "../../include/my.h"
+    #include "my.h"
 
 int giantman(char *filepath);
 char *load_file_in_mem(char const *filepath);

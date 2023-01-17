@@ -48,10 +48,7 @@ int my_alphanum(char const str);
 int my_show_word_array(char * const *tab);
 char *my_strdup(char const *src);
 char *concat_params(int ac, char **av);
-
-int word_len(char const *str);
-int array_len(char const *str);
-char **copy_str_in_array(char *str, char **array, int size);
+char **my_str_to_word_array(char *str, char c);
 
 int my_put_nbr_base(int nbr, char const *base);
 int my_str_isnalpha(char const *str, int n);
