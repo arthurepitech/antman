@@ -5,7 +5,7 @@
 ** check_compression
 */
 
-#include "../include/giantman.h"
+#include "../../include/giantman.h"
 
 int check_compression(char *initial_content, char *compressed_content)
 {
