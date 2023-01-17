@@ -49,7 +49,6 @@ int my_show_word_array(char * const *tab);
 char *my_strdup(char const *src);
 char *concat_params(int ac, char **av);
 
-char **my_str_to_word_array(char const *str);
 int word_len(char const *str);
 int array_len(char const *str);
 char **copy_str_in_array(char *str, char **array, int size);

@@ -13,6 +13,6 @@ int antman(char *filepath)
     char *content = load_file_in_mem(filepath);
     if (content == NULL)
         return 84;
-    my_putstr(content);
+    my_putstr(my_putcstr(content));
     return 0;
 }

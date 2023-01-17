@@ -10,6 +10,7 @@ NAME	=	antman
 SRC		+=	src/main.c				\
 			src/antman.c			\
 			src/load_file_in_mem.c 	\
+			src/my_putcstr.c 		\
 
 OBJ		+=	$(SRC:.c=.o)
 

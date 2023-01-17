@@ -11,5 +11,6 @@
 
 int antman(char *filepath);
 char *load_file_in_mem(char const *filepath);
+char *my_putcstr(char *str);
 
 #endif /* !ANTMAN_H_ */
