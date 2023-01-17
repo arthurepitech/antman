@@ -9,6 +9,9 @@
     #define GIANTMAN_H_
     #include "my.h"
 
+typedef struct giantman_s {
+} giantman_t;
+
 int giantman(char *filepath);
 char *load_file_in_mem(char const *filepath);
 int check_compression(char *initial_content, char *compressed_content);

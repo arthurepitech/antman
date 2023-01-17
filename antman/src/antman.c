@@ -16,6 +16,6 @@ int antman(char *filepath)
     char **file = my_str_to_word_array(filepath, '.');
     my_show_word_array(file);
     my_putstr(file[1]);
-    // my_putstr(my_putcstr(content));
+    my_putstr(my_putcstr(content));
     return 0;
 }
