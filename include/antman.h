@@ -8,6 +8,7 @@
 #ifndef ANTMAN_H_
     #define ANTMAN_H_
     #include "my.h"
+    #include "error_gestion.h"
     #include "giantman.h"
 
 typedef struct antman_s {

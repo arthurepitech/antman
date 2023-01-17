@@ -18,7 +18,8 @@ all: 	$(NAME)
 
 $(NAME): $(OBJ)
 	$(MAKE) -C ../lib/my/
-	cc -o $(NAME) $(OBJ) -I./include -lmy -L../lib
+	$(MAKE) -C ../lib/error_gestion/
+	cc -o $(NAME) $(OBJ) -I./include -lmy -lerror -L../lib 
 
 %.o: %.c
 	@@cc -g3 -W -Wall -Wextra -o $@ -c $<
@@ -30,6 +31,8 @@ run_tests: unit_tests
 	./unit_tests
 
 clean:
+	$(MAKE) clean -C ../lib/my/
+	$(MAKE) clean -C ../lib/error_gestion/
 	@@$(shell find . -name "*.o" -delete)
 	@@$(shell find . -name "*~" -delete)
 	@@$(shell find . -name "\#*\#" -delete)
@@ -37,10 +40,13 @@ clean:
 	@@$(shell find . -name "*.log*" -delete)
 
 fclean: clean
-	@@rm -f $(NAME)
 	$(MAKE) fclean -C ../lib/my/
+	$(MAKE) fclean -C ../lib/error_gestion/
+	@@rm -f $(NAME)
 
 re: fclean all clean
 	$(MAKE) re -C ../lib/my/
+	$(MAKE) re -C ../lib/error_gestion/
+
 
 .PHONY: all clean fclean re

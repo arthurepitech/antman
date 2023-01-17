@@ -9,7 +9,7 @@
 
 int main(int ac, char **av)
 {
-    if (ac != 2)
+    if (invalid_nb_args(ac, 2) == 84)
         return 84;
     return antman(av[1]);
 }
