@@ -9,11 +9,11 @@
 #include "../../include/my.h"
 #include <stddef.h>
 
-char *invalid_open(int fd)
+int invalid_open(int fd)
 {
     if (fd == -1) {
         my_putstr_red("Invalid filepath, can't open the file\n");
-        return NULL;
+        return -1;
     }
-    return 0;
+    return fd;
 }

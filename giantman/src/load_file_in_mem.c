@@ -13,11 +13,11 @@
 char *load_file_in_mem(char const *filepath)
 {
     int fd = open(filepath, O_RDONLY);
-    if (invalid_open(fd) == NULL)
+    if (invalid_open(fd) == 84)
         return NULL;
     char *buffer = malloc(sizeof(char) * 2147479560);
     int size = read(fd, buffer, 2147479560);
-    if (invalid_read(size) == NULL)
+    if (invalid_read(size) == 84)
         return NULL;
     buffer[size] = '\0';
     return buffer;

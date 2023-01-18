@@ -7,10 +7,14 @@
 
 NAME	=	antman
 
-SRC		+=	src/main.c				\
-			src/antman.c			\
-			src/load_file_in_mem.c 	\
-			src/my_putcstr.c 		\
+SRC		+=	src/main.c					\
+			src/antman.c				\
+			src/load_file_in_mem.c 		\
+			src/check_type_of_file.c	\
+			src/compress/compress_html.c		\
+			src/compress/compress_lyr.c			\
+			src/compress/compress_ppm.c			\
+			src/compress/compress_txt.c			\
 
 OBJ		+=	$(SRC:.c=.o)
 
@@ -19,7 +23,7 @@ all: 	$(NAME)
 $(NAME): $(OBJ)
 	$(MAKE) -C ../lib/my/
 	$(MAKE) -C ../lib/error_gestion/
-	cc -o $(NAME) $(OBJ) -I./include -lmy -lerror -L../lib 
+	cc -o $(NAME) $(OBJ) -I./include -lmy -lerror -L../lib
 
 %.o: %.c
 	@@cc -g3 -W -Wall -Wextra -o $@ -c $<

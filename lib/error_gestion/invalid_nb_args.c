@@ -10,7 +10,7 @@
 int invalid_nb_args(int ac, int need)
 {
     if (ac != need) {
-        my_putstr_red("Invalid number of arguments, need\n");
+        my_putstr_red("Invalid number of arguments, check --help\n");
         return 84;
     }
     return 0;

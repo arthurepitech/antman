@@ -7,10 +7,10 @@
 
 NAME	=	giantman
 
-SRC		+=	src/main.c				\
-			src/giantman.c			\
-			src/load_file_in_mem.c 	\
-			src/check_compression.c \
+SRC		+=	src/main.c					\
+			src/giantman.c				\
+			src/load_file_in_mem.c 		\
+			src/check_compression.c 	\
 
 OBJ		+=	$(SRC:.c=.o)
 
@@ -19,7 +19,7 @@ all: 	$(NAME)
 $(NAME): $(OBJ)
 	$(MAKE) -C ../lib/my/
 	$(MAKE) -C ../lib/error_gestion
-	cc -o $(NAME) $(OBJ) -I./include -lmy -L../lib
+	cc -o $(NAME) $(OBJ) -I./include -lmy -lerror -L../lib
 
 %.o: %.c
 	@@cc -g3 -W -Wall -Wextra -o $@ -c $<
@@ -47,6 +47,5 @@ fclean: clean
 re: fclean all clean
 	$(MAKE) re -C ../lib/my/
 	$(MAKE) re -C ../lib/error_gestion/
-
 
 .PHONY: all clean fclean re
