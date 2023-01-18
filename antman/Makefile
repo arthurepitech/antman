@@ -8,7 +8,9 @@
 NAME	=	antman
 
 SRC		+=	src/main.c					\
+			src/display_help.c			\
 			src/antman.c				\
+			src/init_structure.c 		\
 			src/load_file_in_mem.c 		\
 			src/check_type_of_file.c	\
 			src/compress/compress_html.c		\

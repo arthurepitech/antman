@@ -9,7 +9,9 @@
 
 int main(int ac, char **av)
 {
-    if (invalid_nb_args(ac, 2) == 84)
+    if (my_strcmp("-h", av[1]) == 0 || my_strcmp("--help", av[1]) == 0)
+        return display_help();
+    if (invalid_nb_args(ac, 3) == 84)
         return 84;
-    return antman(av[1]);
+    return antman(av[1], av);
 }

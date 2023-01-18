@@ -15,9 +15,14 @@
 typedef struct antman_s {
     giantman_t *g;
     char **file;
+    int type_of_file;
 } antman_t;
 
-int antman(char *filepath);
+int display_help(void);
+int antman(char *filepath, char **av);
+
+void init_structure(antman_t *a, char **av);
+
 char *load_file_in_mem(char const *filepath);
 int check_type_of_file(antman_t *a);
 

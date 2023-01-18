@@ -9,9 +9,10 @@
 #include <stddef.h>
 #include <stdlib.h>
 
-int antman(char *filepath)
+int antman(char *filepath, char **av)
 {
     antman_t *a = malloc(sizeof(antman_t));
+    init_structure(a, av);
     char *content = load_file_in_mem(filepath);
     if (content == NULL)
         return 84;
