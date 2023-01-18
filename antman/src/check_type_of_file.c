@@ -14,7 +14,7 @@ int check_type_of_file(antman_t *a)
     int (*check_type[NB_FLAGS])(antman_t *a) =
         {compress_html, compress_lyr, compress_ppm, compress_txt};
     for (int i = 0; i < NB_FLAGS; i++) {
-        if (my_strcmp(a->file[1], types[i]) == 0) {
+        if (my_strcmp(a->file[1], types[i]) == 0 && a->type_of_file - 1 == i) {
             check_type[i](a);
             valid_file = 1;
             return 0;
