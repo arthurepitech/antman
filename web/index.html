@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>antman &amp; giantman: lossless compression, in your browser</title>
+    <meta name="description" content="antman and giantman, a lossless compressor and decompressor written in C and compiled to WebAssembly. Compress text, HTML and PPM images or your own files, compare with gzip, and check that every byte comes back." />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b0a10" />
+    <meta property="og:title" content="antman & giantman, in your browser" />
+    <meta property="og:description" content="A lossless compressor written in C, running in WebAssembly: see how small a file gets, and check that every byte comes back." />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip-link" href="#demo">Skip to the demo</a>
+    <header class="topbar">
+      <div class="topbar__inner">
+        <a class="brand" href="#top">
+          <img class="brand__mark" src="./favicon.svg" alt="" width="28" height="28" />
+          <span class="brand__name">antman &amp; giantman</span>
+        </a>
+        <nav class="topbar__nav" aria-label="Sections">
+          <a href="#rules">Rules</a>
+          <a href="#tools">What they do</a>
+          <a href="#demo">Try it</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#quality">Tests</a>
+        </nav>
+        <ul class="topbar__links" aria-label="Elsewhere">
+          <li><a class="subject-link" href="https://github.com/Studio-17/Epitech-Subjects/blob/main/Semester-1/B-CPE-110/Antman/Antman/Antman.pdf" target="_blank" rel="noopener noreferrer" aria-label="The Epitech subject: PDF in Studio-17/Epitech-Subjects on GitHub"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg><span class="subject-link__label">Subject</span></a></li>
+          <li><a class="icon-link" href="https://github.com/arthurepitech/antman" target="_blank" rel="noopener noreferrer" aria-label="Source code on GitHub (opens in a new tab)" title="Source code on GitHub"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg></a></li>
+          <li><a class="icon-link" href="https://www.linkedin.com/in/arthur-dossantos-tech/" target="_blank" rel="noopener noreferrer" aria-label="Arthur Dos Santos on LinkedIn (opens in a new tab)" title="Arthur Dos Santos on LinkedIn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" /></svg></a></li>
+        </ul>
+      </div>
+    </header>
+
+    <div class="page">
+      <main id="top">
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero__text">
+            <p class="eyebrow">Lossless compression, running in your browser</p>
+            <h1 id="hero-title">antman <span>&amp;</span> giantman</h1>
+            <p class="lede">
+              Make a file smaller, then get every byte of it back. Two programs written in C for
+              song lyrics, web pages and images, running on this page: see how much they save,
+              compare with gzip, and check the round trip byte by byte.
+            </p>
+            <div class="hero__actions">
+              <a class="button button--primary" href="#demo">Try it now</a>
+              <a class="button" href="#how">How does it work?</a>
+            </div>
+            <p class="hero__privacy">Files you open are read in this tab and never uploaded.</p>
+          </div>
+          <section class="project-card" aria-label="About the project">
+            <dl>
+              <div>
+                <dt>School</dt>
+                <dd><span class="tag tag--accent">Epitech</span><span class="tag">Tek1</span></dd>
+              </div>
+              <div>
+                <dt>Year</dt>
+                <dd><span class="tag">2023</span></dd>
+              </div>
+              <div>
+                <dt>Team</dt>
+                <dd><span class="tag">Team of 2</span></dd>
+              </div>
+              <div>
+                <dt>Stack</dt>
+                <dd><span class="tag">C11</span><span class="tag">Emscripten</span><span class="tag">WebAssembly</span><span class="tag">TypeScript</span></dd>
+              </div>
+              <div>
+                <dt>Skills</dt>
+                <dd><span class="tag">Compression</span><span class="tag">Defensive parsing</span><span class="tag">Testing</span></dd>
+              </div>
+            </dl>
+          </section>
+        </section>
+
+        <ul class="metrics" aria-label="Key figures">
+          <li><strong>24/24</strong><span>test files given back identical: the samples and the Canterbury corpus</span></li>
+          <li><strong>10.3 %</strong><span>size of the PPM samples once compressed (xz: 15.8 %)</span></li>
+          <li><strong>22,023</strong><span>damaged compressed files refused, never read out of bounds</span></li>
+          <li>
+            <strong>22 KB</strong><span>per program in WebAssembly, no server needed</span>
+            <span class="metrics__tags"><span class="tag">antman</span><span class="tag">giantman</span></span>
+          </li>
+        </ul>
+
+        <section class="section" id="rules" aria-labelledby="rules-title">
+          <header class="section-head">
+            <p class="section-head__index">01</p>
+            <h2 id="rules-title">The subject's rules</h2>
+            <p>
+              The school's subject says what the two programs must do, and the only functions they
+              may call. Everything else, the compression included, is written for the project. Here
+              are its rules, and the proof, taken from the compiled programs on every push.
+            </p>
+          </header>
+          <div class="rules">
+            <article class="rules__card">
+              <h3>What the subject imposes</h3>
+              <dl class="rules__list">
+                <div>
+                  <dt>Programs</dt>
+                  <dd><span class="tag">antman/antman</span><span class="tag">giantman/giantman</span></dd>
+                </div>
+                <div>
+                  <dt>Language</dt>
+                  <dd><span class="tag">C</span></dd>
+                </div>
+                <div>
+                  <dt>Makefiles</dt>
+                  <dd>One in <code>antman/</code>, one in <code>giantman/</code>, and one at the root that builds both, each with <span class="tag">re</span><span class="tag">clean</span><span class="tag">fclean</span></dd>
+                </div>
+                <div>
+                  <dt>Behaviour</dt>
+                  <dd><code>antman file type</code> writes the compressed data on the standard output, <code>giantman file type</code> the original, strictly identical.</dd>
+                </div>
+                <div>
+                  <dt>Types</dt>
+                  <dd><span class="tag">1 song lyrics</span><span class="tag">2 HTML</span><span class="tag">3 P3 PPM image</span></dd>
+                </div>
+                <div>
+                  <dt>Input</dt>
+                  <dd>Files holding any byte value, which the programs may only read. The type is a hint: compression is attempted whatever the content.</dd>
+                </div>
+                <div>
+                  <dt>Errors</dt>
+                  <dd>A message on the error output, then exit status 84 (0 when all went well).</dd>
+                </div>
+                <div>
+                  <dt>Bonuses</dt>
+                  <dd>Kept in a <code>bonus/</code> directory. This delivery has none.</dd>
+                </div>
+              </dl>
+            </article>
+            <article class="rules__card">
+              <h3>Authorized functions</h3>
+              <blockquote class="rules__quote">
+                <p>The only system calls allowed are the following ones: open, read, write, close, malloc, free, stat.</p>
+              </blockquote>
+              <div id="subject-allowed"></div>
+              <p>
+                So no <code>exit</code> (main returns 84), no <code>fstat</code>, no <code>errno</code> or
+                <code>strerror</code>, no <code>realloc</code>, <code>calloc</code>, <code>mem*</code> or
+                <code>str*</code> functions and no stdio. The project writes its own memory and text
+                helpers and its own messages, and its Makefiles keep the compiler from adding calls
+                to <code>memcpy</code> or <code>memset</code> on its own.
+              </p>
+            </article>
+            <article class="rules__card rules__card--wide">
+              <h3>Checked on every push</h3>
+              <p class="rules__intro">
+                CI builds the two programs for x86-64 Linux with their Makefiles, in a Debian image
+                pinned by digest (Debian's compiler adds no fortified or stack check calls of its
+                own), runs every rule, then lists the functions each program imports from the C
+                library.
+              </p>
+              <div id="subject-check"><p class="check__pending">Reading the recording of the check…</p></div>
+            </article>
+            <article class="rules__card rules__card--wide">
+              <h3>Different on purpose</h3>
+              <ul class="rules__differences">
+                <li>Every error exits with 84, where most command line tools return 1. The tests expect 84.</li>
+                <li>The compressed format is antman's own: the subject leaves it free, so a compressed file is not a gzip file. The comparisons with gzip, bzip2 and xz only compare sizes.</li>
+                <li>Without errno, the programs tell a missing file, a directory and an unreadable file apart with stat and open, and write their own messages.</li>
+                <li>On this page, Emscripten compiles the same C files; its C library provides open, read, write and stat over files held in memory. The check above is on the native Linux programs.</li>
+              </ul>
+              <div class="rules__source">
+                <a class="button" href="https://github.com/Studio-17/Epitech-Subjects/blob/main/Semester-1/B-CPE-110/Antman/Antman/Antman.pdf" target="_blank" rel="noopener noreferrer">Read the subject</a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="tools" aria-labelledby="tools-title">
+          <header class="section-head">
+            <p class="section-head__index">02</p>
+            <h2 id="tools-title">What the two programs do</h2>
+            <p>
+              antman makes a file smaller, giantman gives it back. Lossless means nothing changes on
+              the way: every byte returns, in the same order. Text, programs and archives need it,
+              where a photo on the web can afford to lose details.
+            </p>
+          </header>
+          <div class="tools">
+            <article class="tool-card">
+              <header class="tool-card__head">
+                <code class="tool-card__name">antman</code>
+                <h3>Makes the file smaller</h3>
+              </header>
+              <p>
+                Takes a file and a type, writes the compressed version on its output. The type picks
+                the model: <code>1</code> text, <code>2</code> HTML, <code>3</code> PPM image. Any
+                file works with any type.
+              </p>
+              <pre class="snippet" tabindex="0" aria-label="Example: antman song.txt 1"><code><span class="t-prompt">$</span> ./antman/antman song.txt 1 &gt; song.ant
+<span class="t-prompt">$</span> wc -c song.txt song.ant
+<span class="t-dim">    1118</span> song.txt
+<span class="t-accent">     493</span> song.ant</code></pre>
+              <ul class="key" aria-label="Types in this example">
+                <li><code>1</code> text</li>
+                <li><code>2</code> HTML</li>
+                <li><code>3</code> PPM image</li>
+              </ul>
+              <div class="tool-card__uses">
+                <h4>Used for</h4>
+                <ul class="tags">
+                  <li class="tag">Smaller files</li>
+                  <li class="tag">Faster transfers</li>
+                  <li class="tag">Archives</li>
+                </ul>
+              </div>
+            </article>
+            <article class="tool-card">
+              <header class="tool-card__head">
+                <code class="tool-card__name">giantman</code>
+                <h3>Gives every byte back</h3>
+              </header>
+              <p>
+                Reads what antman wrote and rebuilds the original. Before writing anything, it checks
+                the size and the CRC-32 checksum recorded by antman: a damaged file is refused, with
+                exit code 84.
+              </p>
+              <pre class="snippet" tabindex="0" aria-label="Example: giantman song.ant 1, then cmp"><code><span class="t-prompt">$</span> ./giantman/giantman song.ant 1 &gt; back.txt
+<span class="t-prompt">$</span> cmp song.txt back.txt &amp;&amp; echo identical
+<span class="t-ok">identical</span></code></pre>
+              <ul class="key" aria-label="Exit codes">
+                <li><code>exit 0</code> same bytes</li>
+                <li><code>exit 84</code> refused, nothing written</li>
+              </ul>
+              <div class="tool-card__uses">
+                <h4>Used for</h4>
+                <ul class="tags">
+                  <li class="tag">Restoring files</li>
+                  <li class="tag">Damage detection</li>
+                  <li class="tag">Integrity checks</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+
+          <div class="how" id="how">
+            <h3 class="how__title">How antman makes a file smaller</h3>
+            <ol class="how__steps">
+              <li class="how__step">
+                <p class="how__index">1</p>
+                <h4>Spot what repeats</h4>
+                <p class="lz" aria-label="small things, small things: the second small things is stored as a reference">
+                  <span class="lz__literal">small things,&nbsp;</span><span class="lz__match">small things</span>
+                </p>
+                <p class="lz__ref" aria-hidden="true"><span>&#8617; 12 bytes, from 14 back</span></p>
+                <p>A repeat is written as a reference to its first appearance: how far back, how long. Songs and web pages are full of them.</p>
+              </li>
+              <li class="how__step">
+                <p class="how__index">2</p>
+                <h4>Spend fewer bits on what is likely</h4>
+                <ul class="odds" aria-label="Example: after smal, the next letter">
+                  <li><code>l</code><span class="odds__bar odds__bar--likely"></span><span>likely: 0.1 bit</span></li>
+                  <li><code>e</code><span class="odds__bar odds__bar--rare"></span><span>rare: 6 bits</span></li>
+                </ul>
+                <p>Every choice is coded with a probability that learns from the file. A likely choice costs a fraction of a bit, a surprise a few bits. Example figures.</p>
+              </li>
+              <li class="how__step">
+                <p class="how__index">3</p>
+                <h4>Predict each pixel</h4>
+                <div class="pixels" role="img" aria-label="Neighbours 180, 184 and 182 predict 184; the pixel is 185, so only +1 is stored">
+                  <span class="pixels__cell">180</span><span class="pixels__cell">184</span>
+                  <span class="pixels__cell">182</span><span class="pixels__cell pixels__cell--here">185</span>
+                </div>
+                <p class="pixels__note" aria-hidden="true">predicted 184, stored <strong>+1</strong></p>
+                <p>For PPM images, antman reads the numbers, guesses each one from its neighbours and keeps only the difference. Flat areas cost almost nothing.</p>
+              </li>
+            </ol>
+            <p class="how__back">
+              giantman runs the same steps backwards, with the same probabilities, then checks the size
+              and the CRC-32 checksum antman recorded. If anything differs, it writes nothing.
+            </p>
+          </div>
+        </section>
+
+        <section class="section" id="demo" aria-labelledby="demo-title">
+          <header class="section-head">
+            <p class="section-head__index">03</p>
+            <h2 id="demo-title">Try it</h2>
+            <p>
+              Every run uses the real C programs, compiled to WebAssembly, in this tab. Start with the
+              four steps, then try any sample or a file of yours.
+            </p>
+          </header>
+          <div id="app" class="workspace" aria-busy="true">
+            <p class="loading">Loading the programs…</p>
+          </div>
+        </section>
+
+        <section class="section" id="architecture" aria-labelledby="arch-title">
+          <header class="section-head">
+            <p class="section-head__index">04</p>
+            <h2 id="arch-title">Architecture</h2>
+            <p>
+              One C library does the work; the two programs only read the command line and write the
+              result. The same sources build the Linux binaries and the WebAssembly modules of this page.
+            </p>
+          </header>
+          <ol class="arch">
+            <li class="arch__col">
+              <h3 class="arch__label">lib/ models</h3>
+              <div class="arch__box arch__box--accent"><strong>range_coder</strong><span>Adaptive binary range coder: the only place where bits are written.</span></div>
+              <div class="arch__box"><strong>lz_encoder, lz_decoder</strong><span>General model: hash chains find repeats, lazy matching picks them.</span></div>
+              <div class="arch__box"><strong>ppm_layout, image_model</strong><span>Plain PPM parsing, neighbour colours, palette and prediction.</span></div>
+            </li>
+            <li class="arch__col">
+              <h3 class="arch__label">lib/ checks and helpers</h3>
+              <div class="arch__box"><strong>container</strong><span>14 byte header: type, model, size, CRC-32 of the original.</span></div>
+              <div class="arch__box"><strong>codec</strong><span>Picks the model, stores incompressible data, refuses damaged input.</span></div>
+              <div class="arch__box"><strong>bytes, output, file_io</strong><span>Copies, comparisons, messages and file reading written with the subject's seven functions.</span></div>
+            </li>
+            <li class="arch__col">
+              <h3 class="arch__label">Builds</h3>
+              <div class="arch__box"><strong>gcc → antman, giantman</strong><span>Linux binaries, also built with AddressSanitizer for the tests.</span></div>
+              <div class="arch__box"><strong>Emscripten → .wasm</strong><span>The same C, 22 KB per program, one fresh instance per run.</span></div>
+            </li>
+            <li class="arch__col">
+              <h3 class="arch__label">This page</h3>
+              <div class="arch__box"><strong>TypeScript</strong><span>Runs both programs, compares the bytes, draws the map of differences.</span></div>
+              <div class="arch__box"><strong>Browser gzip</strong><span>The same file through CompressionStream, for comparison.</span></div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="section" id="quality" aria-labelledby="quality-title">
+          <header class="section-head">
+            <p class="section-head__index">05</p>
+            <h2 id="quality-title">Tested like a tool people rely on</h2>
+            <p>Every layer has its own tests, and the continuous integration runs them all on each push.</p>
+          </header>
+          <ul class="quality">
+            <li class="quality__item"><strong>58</strong><h3>C unit tests</h3><p>Criterion: range coder, models, parser, container, helpers and command line, each at its limits and on its errors.</p></li>
+            <li class="quality__item"><strong>60</strong><h3>Command line cases</h3><p>The real binaries on every sample with each type, read-only files, and every misuse: exit code 84, exact message, empty output.</p></li>
+            <li class="quality__item"><strong>22,023</strong><h3>Damaged files</h3><p>Truncated and corrupted copies, decoded under AddressSanitizer and UBSan: refused, or exactly the original.</p></li>
+            <li class="quality__item"><strong>7,200</strong><h3>Generated round trips</h3><p>Random bytes, runs, words and PPM images in every layout, plus libFuzzer on the decoder and the round trip.</p></li>
+          </ul>
+        </section>
+
+        <section class="section" id="notes" aria-labelledby="notes-title">
+          <header class="section-head">
+            <p class="section-head__index">06</p>
+            <h2 id="notes-title">Design notes</h2>
+            <p>Three choices that shape the project.</p>
+          </header>
+          <div class="notes">
+            <article>
+              <h3>One coder, three models</h3>
+              <p>
+                A range coder codes every decision with an adaptive probability. Text and HTML go through
+                LZ77, plain PPM images through an image model, and what neither can shrink is stored as it
+                is: never more than 14 bytes larger.
+              </p>
+            </article>
+            <article>
+              <h3>Refuse rather than guess</h3>
+              <p>
+                Every length and distance read from a compressed file is checked before use, and the result
+                must match the size and CRC-32 recorded by antman. A damaged file gives an error, never
+                wrong bytes or a crash.
+              </p>
+            </article>
+            <article>
+              <h3>The real program, in your browser</h3>
+              <p>
+                Emscripten compiles the C code to WebAssembly. Each run starts a fresh instance, like
+                launching a binary: no server, no upload, and the page works offline once loaded.
+              </p>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>Epitech project (2023). Designed and built by Arthur Dos Santos.</p>
+        <nav aria-label="Elsewhere">
+          <a href="https://github.com/arthurepitech">GitHub</a>
+          <a href="https://www.linkedin.com/in/arthur-dossantos-tech/">LinkedIn</a>
+          <a href="./third-party.html">Third-party software</a>
+        </nav>
+      </footer>
+    </div>
+    <div class="drop-overlay" aria-hidden="true"><p>Drop your file to compress it</p></div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

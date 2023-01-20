@@ -1,51 +1,27 @@
 ##
-## EPITECH PROJECT, 2022
-## C Pool
+## EPITECH PROJECT, 2023
+## antman
 ## File description:
-## Makefile
+## Builds giantman; the Makefile at the root builds both programs
 ##
+
+ROOT	=	..
+include $(ROOT)/build.mk
 
 NAME	=	giantman
 
-SRC		+=	src/main.c					\
-			src/giantman.c				\
-			src/load_file_in_mem.c 		\
-			src/check_compression.c 	\
+all: $(NAME)
 
-OBJ		+=	$(SRC:.c=.o)
-
-all: 	$(NAME)
-
-$(NAME): $(OBJ)
-	$(MAKE) -C ../lib/my/
-	$(MAKE) -C ../lib/error_gestion
-	cc -o $(NAME) $(OBJ) -I./include -lmy -lerror -L../lib
-
-%.o: %.c
-	@@cc -g3 -W -Wall -Wextra -o $@ -c $<
-
-unit_tests: fclean all
-	cc tests/*.c -o unit_tests -I./include -L./ -lmy --coverage -lcriterion
-
-run_tests: unit_tests
-	./unit_tests
+$(NAME): $(LIB_SRC) src/main.c $(HEADERS)
+	$(CC) $(CFLAGS) $(SUBJECT_FLAGS) $(INCLUDES) $(CPPFLAGS) -o $@ \
+		$(filter %.c,$^) $(LDFLAGS)
 
 clean:
-	$(MAKE) clean -C ../lib/my/
-	$(MAKE) clean -C ../lib/error_gestion/
-	@@$(shell find . -name "*.o" -delete)
-	@@$(shell find . -name "*~" -delete)
-	@@$(shell find . -name "\#*\#" -delete)
-	@@$(shell find . -name "vgcore.*" -delete)
-	@@$(shell find . -name "*.log*" -delete)
+	rm -f *.o *.gcda *.gcno
 
 fclean: clean
-	$(MAKE) fclean -C ../lib/my/
-	$(MAKE) fclean -C ../lib/error_gestion/
-	@@rm -f $(NAME)
+	rm -f $(NAME)
 
-re: fclean all clean
-	$(MAKE) re -C ../lib/my/
-	$(MAKE) re -C ../lib/error_gestion/
+re: fclean all
 
 .PHONY: all clean fclean re

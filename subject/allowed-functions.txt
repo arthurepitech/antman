@@ -1,0 +1,9 @@
+# The functions the Antman subject (B-CPE-110) authorizes, one per line:
+# "The only system calls allowed are the following ones".
+open
+read
+write
+close
+malloc
+free
+stat
