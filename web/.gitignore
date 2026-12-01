@@ -4,3 +4,4 @@ src/wasm
 public/samples
 test-results
 playwright-report
+src/generated

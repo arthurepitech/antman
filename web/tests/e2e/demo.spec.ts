@@ -125,6 +125,54 @@ test("turns transitions off for visitors who ask for reduced motion", async ({ p
   expect(duration).toBe("0s");
 });
 
+const SUBJECT_URL = "https://github.com/Studio-17/Epitech-Subjects/blob/main/Semester-1/B-CPE-110/Antman/Antman/Antman.pdf";
+
+test.describe("the subject", () => {
+  test("is linked first in the header, in a new tab", async ({ page }) => {
+    await page.goto("/");
+    const links = page.getByRole("list", { name: "Elsewhere" }).first().getByRole("link");
+    const subject = links.first();
+    await expect(subject).toHaveAccessibleName("The Epitech subject: PDF in Studio-17/Epitech-Subjects on GitHub");
+    await expect(subject).toHaveAttribute("href", SUBJECT_URL);
+    await expect(subject).toHaveAttribute("target", "_blank");
+    await expect(subject).toHaveAttribute("rel", "noopener noreferrer");
+    const box = await subject.boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    await expect(links.nth(1)).toHaveAccessibleName(/Source code on GitHub/);
+  });
+
+  test("shows its rules before the demo, with the check of this build", async ({ page }) => {
+    await page.goto("/");
+    const sections = page.locator("main > section.section");
+    await expect(sections.first()).toHaveAttribute("id", "rules");
+    const rules = page.getByRole("region", { name: "The subject's rules" });
+    await expect(rules.getByRole("list", { name: "Functions the subject authorizes" }).getByRole("listitem")).toHaveText(["open", "read", "write", "close", "malloc", "free", "stat"]);
+    await expect(rules.getByRole("link", { name: "Read the subject" })).toHaveAttribute("href", SUBJECT_URL);
+    const check = rules.locator(".check");
+    if (process.env.EXPECT_FUNCTIONS === "1") {
+      await expect(check).toHaveAttribute("data-state", "verified");
+      await expect(check).toContainText("7 functions imported, all authorized by the subject");
+      await expect(check.getByRole("list", { name: "Makefile rules" }).getByRole("listitem")).not.toHaveCount(0);
+      await expect(check.locator(".fn--refused")).toHaveCount(0);
+    } else {
+      await expect(check).not.toHaveAttribute("data-state", "verified");
+      await expect(check).not.toContainText("Verified");
+    }
+  });
+});
+
+test.describe("on a phone under 480 px", () => {
+  test.use({ viewport: { width: 360, height: 780 } });
+
+  test("keeps only the icon of the subject button", async ({ page }) => {
+    await page.goto("/");
+    const label = page.locator(".subject-link__label");
+    const box = await label.boundingBox();
+    expect(box?.width ?? 0).toBeLessThanOrEqual(1);
+    await expect(page.getByRole("link", { name: /The Epitech subject/ })).toBeVisible();
+  });
+});
+
 test("the header links to the source code and to LinkedIn, in a new tab", async ({ page }) => {
   await page.goto("/");
   const github = page.getByRole("link", { name: /Source code on GitHub/ });

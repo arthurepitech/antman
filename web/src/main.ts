@@ -2,16 +2,28 @@ import "@fontsource-variable/inter";
 import "@fontsource/jetbrains-mono/latin-400.css";
 import "@fontsource/jetbrains-mono/latin-600.css";
 import "./styles/main.css";
+import allowedText from "../../subject/allowed-functions.txt?raw";
 import { browserLoader, preloadTools } from "./core/browser-loader";
 import type { FileType } from "./core/container";
 import type { DemoFile } from "./core/files";
 import { roundTrip } from "./core/round-trip";
 import { SAMPLE_GROUPS, SAMPLES, STEPS, type Step } from "./samples";
+import { parseNames, subjectCheck } from "./subject/recording";
 import { h } from "./ui/dom";
 import { FilePicker } from "./ui/picker";
 import { ResultPanel } from "./ui/result";
 import { RunAllPanel } from "./ui/run-all";
 import { GuidedSteps } from "./ui/steps";
+import { renderAllowed, renderSubjectCheck } from "./ui/subject-check";
+
+/** What CI recorded on the compiled programs, embedded by the build of the same run when there is one. */
+const recordings = import.meta.glob<unknown>("./generated/functions.json", { eager: true, import: "default" });
+
+function showSubjectRules(): void {
+  document.querySelector("#subject-allowed")?.replaceChildren(renderAllowed(parseNames(allowedText)));
+  const check = subjectCheck(recordings["./generated/functions.json"], import.meta.env.VITE_COMMIT);
+  document.querySelector("#subject-check")?.replaceChildren(renderSubjectCheck(check));
+}
 
 /** Downloads the samples in parallel, then keeps them in the order of SAMPLES, whatever the network order. */
 async function loadSamples(): Promise<DemoFile[]> {
@@ -98,4 +110,5 @@ function showStartError(error: unknown): void {
   );
 }
 
+showSubjectRules();
 start().catch(showStartError);

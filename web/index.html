@@ -20,12 +20,14 @@
           <span class="brand__name">antman &amp; giantman</span>
         </a>
         <nav class="topbar__nav" aria-label="Sections">
+          <a href="#rules">Rules</a>
           <a href="#tools">What they do</a>
           <a href="#demo">Try it</a>
           <a href="#architecture">Architecture</a>
           <a href="#quality">Tests</a>
         </nav>
         <ul class="topbar__links" aria-label="Elsewhere">
+          <li><a class="subject-link" href="https://github.com/Studio-17/Epitech-Subjects/blob/main/Semester-1/B-CPE-110/Antman/Antman/Antman.pdf" target="_blank" rel="noopener noreferrer" aria-label="The Epitech subject: PDF in Studio-17/Epitech-Subjects on GitHub"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg><span class="subject-link__label">Subject</span></a></li>
           <li><a class="icon-link" href="https://github.com/arthurepitech/antman" target="_blank" rel="noopener noreferrer" aria-label="Source code on GitHub (opens in a new tab)" title="Source code on GitHub"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg></a></li>
           <li><a class="icon-link" href="https://www.linkedin.com/in/arthur-dossantos-tech/" target="_blank" rel="noopener noreferrer" aria-label="Arthur Dos Santos on LinkedIn (opens in a new tab)" title="Arthur Dos Santos on LinkedIn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" /></svg></a></li>
         </ul>
@@ -85,9 +87,94 @@
           </li>
         </ul>
 
-        <section class="section" id="tools" aria-labelledby="tools-title">
+        <section class="section" id="rules" aria-labelledby="rules-title">
           <header class="section-head">
             <p class="section-head__index">01</p>
+            <h2 id="rules-title">The subject's rules</h2>
+            <p>
+              The school's subject says what the two programs must do, and the only functions they
+              may call. Everything else, the compression included, is written for the project. Here
+              are its rules, and the proof, taken from the compiled programs on every push.
+            </p>
+          </header>
+          <div class="rules">
+            <article class="rules__card">
+              <h3>What the subject imposes</h3>
+              <dl class="rules__list">
+                <div>
+                  <dt>Programs</dt>
+                  <dd><span class="tag">antman/antman</span><span class="tag">giantman/giantman</span></dd>
+                </div>
+                <div>
+                  <dt>Language</dt>
+                  <dd><span class="tag">C</span></dd>
+                </div>
+                <div>
+                  <dt>Makefiles</dt>
+                  <dd>One in <code>antman/</code>, one in <code>giantman/</code>, and one at the root that builds both, each with <span class="tag">re</span><span class="tag">clean</span><span class="tag">fclean</span></dd>
+                </div>
+                <div>
+                  <dt>Behaviour</dt>
+                  <dd><code>antman file type</code> writes the compressed data on the standard output, <code>giantman file type</code> the original, strictly identical.</dd>
+                </div>
+                <div>
+                  <dt>Types</dt>
+                  <dd><span class="tag">1 song lyrics</span><span class="tag">2 HTML</span><span class="tag">3 P3 PPM image</span></dd>
+                </div>
+                <div>
+                  <dt>Input</dt>
+                  <dd>Files holding any byte value, which the programs may only read. The type is a hint: compression is attempted whatever the content.</dd>
+                </div>
+                <div>
+                  <dt>Errors</dt>
+                  <dd>A message on the error output, then exit status 84 (0 when all went well).</dd>
+                </div>
+                <div>
+                  <dt>Bonuses</dt>
+                  <dd>Kept in a <code>bonus/</code> directory. This delivery has none.</dd>
+                </div>
+              </dl>
+            </article>
+            <article class="rules__card">
+              <h3>Authorized functions</h3>
+              <blockquote class="rules__quote">
+                <p>The only system calls allowed are the following ones: open, read, write, close, malloc, free, stat.</p>
+              </blockquote>
+              <div id="subject-allowed"></div>
+              <p>
+                So no <code>exit</code> (main returns 84), no <code>fstat</code>, no <code>errno</code> or
+                <code>strerror</code>, no <code>realloc</code>, <code>calloc</code>, <code>mem*</code> or
+                <code>str*</code> functions and no stdio. The project writes its own memory and text
+                helpers and its own messages, and its Makefiles keep the compiler from adding calls
+                to <code>memcpy</code> or <code>memset</code> on its own.
+              </p>
+            </article>
+            <article class="rules__card rules__card--wide">
+              <h3>Checked on every push</h3>
+              <p class="rules__intro">
+                CI builds the two programs for x86-64 Linux with their Makefiles, runs every rule,
+                then lists the functions each program imports from the C library.
+              </p>
+              <div id="subject-check"><p class="check__pending">Reading the recording of the check…</p></div>
+            </article>
+            <article class="rules__card rules__card--wide">
+              <h3>Different on purpose</h3>
+              <ul class="rules__differences">
+                <li>Every error exits with 84, where most command line tools return 1. The tests expect 84.</li>
+                <li>The compressed format is antman's own: the subject leaves it free, so a compressed file is not a gzip file. The comparisons with gzip, bzip2 and xz only compare sizes.</li>
+                <li>Without errno, the programs tell a missing file, a directory and an unreadable file apart with stat and open, and write their own messages.</li>
+                <li>On this page, Emscripten compiles the same C files; its C library provides open, read, write and stat over files held in memory. The check above is on the native Linux programs.</li>
+              </ul>
+              <div class="rules__source">
+                <a class="button" href="https://github.com/Studio-17/Epitech-Subjects/blob/main/Semester-1/B-CPE-110/Antman/Antman/Antman.pdf" target="_blank" rel="noopener noreferrer">Read the subject</a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="tools" aria-labelledby="tools-title">
+          <header class="section-head">
+            <p class="section-head__index">02</p>
             <h2 id="tools-title">What the two programs do</h2>
             <p>
               antman makes a file smaller, giantman gives it back. Lossless means nothing changes on
@@ -193,7 +280,7 @@
 
         <section class="section" id="demo" aria-labelledby="demo-title">
           <header class="section-head">
-            <p class="section-head__index">02</p>
+            <p class="section-head__index">03</p>
             <h2 id="demo-title">Try it</h2>
             <p>
               Every run uses the real C programs, compiled to WebAssembly, in this tab. Start with the
@@ -207,7 +294,7 @@
 
         <section class="section" id="architecture" aria-labelledby="arch-title">
           <header class="section-head">
-            <p class="section-head__index">03</p>
+            <p class="section-head__index">04</p>
             <h2 id="arch-title">Architecture</h2>
             <p>
               One C library does the work; the two programs only read the command line and write the
@@ -222,9 +309,10 @@
               <div class="arch__box"><strong>ppm_layout, image_model</strong><span>Plain PPM parsing, neighbour colours, palette and prediction.</span></div>
             </li>
             <li class="arch__col">
-              <h3 class="arch__label">lib/ checks</h3>
+              <h3 class="arch__label">lib/ checks and helpers</h3>
               <div class="arch__box"><strong>container</strong><span>14 byte header: type, model, size, CRC-32 of the original.</span></div>
               <div class="arch__box"><strong>codec</strong><span>Picks the model, stores incompressible data, refuses damaged input.</span></div>
+              <div class="arch__box"><strong>bytes, output, file_io</strong><span>Copies, comparisons, messages and file reading written with the subject's seven functions.</span></div>
             </li>
             <li class="arch__col">
               <h3 class="arch__label">Builds</h3>
@@ -241,13 +329,13 @@
 
         <section class="section" id="quality" aria-labelledby="quality-title">
           <header class="section-head">
-            <p class="section-head__index">04</p>
+            <p class="section-head__index">05</p>
             <h2 id="quality-title">Tested like a tool people rely on</h2>
             <p>Every layer has its own tests, and the continuous integration runs them all on each push.</p>
           </header>
           <ul class="quality">
-            <li class="quality__item"><strong>52</strong><h3>C unit tests</h3><p>Criterion: range coder, models, parser, container, command line, with a regression test for each bug found.</p></li>
-            <li class="quality__item"><strong>57</strong><h3>Command line cases</h3><p>The real binaries on every sample with each type, and every misuse: exit code 84, exact message, empty output.</p></li>
+            <li class="quality__item"><strong>58</strong><h3>C unit tests</h3><p>Criterion: range coder, models, parser, container, helpers, command line, with a regression test for each bug found.</p></li>
+            <li class="quality__item"><strong>59</strong><h3>Command line cases</h3><p>The real binaries on every sample with each type, read-only files, and every misuse: exit code 84, exact message, empty output.</p></li>
             <li class="quality__item"><strong>22,023</strong><h3>Damaged files</h3><p>Truncated and corrupted copies, decoded under AddressSanitizer and UBSan: refused, or exactly the original.</p></li>
             <li class="quality__item"><strong>7,200</strong><h3>Generated round trips</h3><p>Random bytes, runs, words and PPM images in every layout, plus libFuzzer on the decoder and the round trip.</p></li>
           </ul>
@@ -255,7 +343,7 @@
 
         <section class="section" id="notes" aria-labelledby="notes-title">
           <header class="section-head">
-            <p class="section-head__index">05</p>
+            <p class="section-head__index">06</p>
             <h2 id="notes-title">Design notes</h2>
             <p>Three choices that shape the project.</p>
           </header>
