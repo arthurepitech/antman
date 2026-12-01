@@ -121,7 +121,7 @@ drift apart. Decoding memory follows the data actually produced, not the size a 
 ```bash
 make tests_run      # all of the following but fuzz
 make unit           # 58 Criterion unit tests
-make cli            # 59 runs of the real binaries: round trips, read-only files, every misuse
+make cli            # 60 runs of the real binaries on Linux (59 on macOS, without /dev/full)
 make robustness     # 22,023 damaged inputs under AddressSanitizer and UBSan
 make property       # 7,200 generated round trips under AddressSanitizer and UBSan
 make fuzz CC=clang  # libFuzzer: the decoder on any input, the round trip of any input
