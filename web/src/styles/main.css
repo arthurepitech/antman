@@ -228,19 +228,30 @@ code {
   padding: 0 var(--gutter);
 }
 
+/*
+ * The links keep their 44px targets: the brand gives way instead, its name wrapping to a
+ * second line when a font renders it wider, so the bar never exceeds the screen.
+ */
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   min-height: var(--target);
   font-weight: 650;
+  line-height: 1.2;
   text-decoration: none;
-  white-space: nowrap;
 }
 
 .brand__mark {
   display: block;
+  flex: none;
   border-radius: var(--radius-s);
+}
+
+.brand__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .topbar__nav {
@@ -249,6 +260,7 @@ code {
 
 .topbar__links {
   display: flex;
+  flex: none;
   gap: var(--space-1);
   margin: 0 0 0 auto;
   padding: 0;

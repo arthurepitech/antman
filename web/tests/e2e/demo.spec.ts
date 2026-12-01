@@ -109,6 +109,23 @@ test.describe("on a 360 px wide phone", () => {
   });
 });
 
+test.describe("on a 360 px wide phone, whatever the fonts", () => {
+  test.use({ viewport: { width: 360, height: 780 } });
+
+  // Fonts render wider on some systems: without the web fonts, the fallback must fit too.
+  test("never scrolls sideways with the fallback fonts", async ({ page }) => {
+    await page.route("**/*.woff2", (route) => route.abort());
+    await page.goto("/");
+    await expect(result(page)).toContainText("Identical");
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+    for (const link of await page.getByRole("list", { name: "Elsewhere" }).first().getByRole("link").all()) {
+      const box = await link.boundingBox();
+      expect(box?.width).toBeGreaterThanOrEqual(44);
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+    }
+  });
+});
+
 test.describe("while loading", () => {
   test("says what to do when the programs cannot be downloaded", async ({ page }) => {
     await page.route("**/*.wasm", (route) => route.abort());
