@@ -46,6 +46,12 @@ property:
 
 tests_run: unit cli robustness property
 
+# Fails when a Makefile rule misbehaves or a delivered binary imports a
+# function the subject does not authorize; writes functions.json for the web
+# demo. Linux x86-64 only, where the binaries are delivered.
+check-functions:
+	python3 ci/check_subject.py functions.json
+
 # libFuzzer needs LLVM clang (Apple's has none): make fuzz CC=clang
 fuzz: all
 	mkdir -p fuzz_corpus
@@ -73,10 +79,10 @@ clean:
 fclean: clean
 	$(MAKE) -C antman fclean
 	$(MAKE) -C giantman fclean
-	rm -f $(UNIT_TESTS) robustness_tests property_tests
+	rm -f $(UNIT_TESTS) robustness_tests property_tests functions.json
 	rm -f fuzz_giantman fuzz_round_trip
 
 re: fclean all
 
-.PHONY: all unit cli robustness property tests_run fuzz bench web clean \
-	fclean re
+.PHONY: all unit cli robustness property tests_run check-functions fuzz \
+	bench web clean fclean re

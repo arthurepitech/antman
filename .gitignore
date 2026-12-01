@@ -16,3 +16,4 @@ timeout-*
 *.dSYM/
 .DS_Store
 tests/fixtures/epitech-local/
+__pycache__/
