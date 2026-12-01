@@ -87,6 +87,9 @@ fuzz: all
 bench: all
 	sh tests/bench/ratios.sh ./$(ANTMAN) ./$(GIANTMAN)
 
+web:
+	$(MAKE) -C web
+
 clean:
 	rm -f *.gcda *.gcno property_failure.bin crash-* leak-* timeout-*
 	rm -rf fuzz_corpus
@@ -97,5 +100,5 @@ fclean: clean
 
 re: fclean all
 
-.PHONY: all unit cli robustness property tests_run fuzz bench clean fclean \
-	re
+.PHONY: all unit cli robustness property tests_run fuzz bench web clean \
+	fclean re

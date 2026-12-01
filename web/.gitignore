@@ -1,0 +1,6 @@
+node_modules
+dist
+src/wasm
+public/samples
+test-results
+playwright-report
