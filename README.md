@@ -1,0 +1,119 @@
+# antman and giantman
+
+A lossless compressor (`antman`) and its decompressor (`giantman`), in C11, without any
+dependency. They are tuned for song lyrics, HTML pages and plain PPM images, work on any file,
+and give back every byte. The same code also runs in the browser, compiled to WebAssembly:
+**[antman.adsdevelopment.site](https://antman.adsdevelopment.site)**.
+
+## What it does
+
+- `antman file type > file.ant`: compresses `file` and writes the result on the standard output.
+  `type` is `1` for text, `2` for HTML, `3` for a plain PPM image (P3).
+- `giantman file.ant type > file`: writes the original bytes back, after checking their size and
+  their CRC-32.
+- Any file can be compressed with any type: the type only chooses the model. Data that no model
+  can shrink is stored as it is, 14 bytes larger.
+- A damaged, truncated or foreign file is refused with a message and exit code 84, never read out
+  of bounds, and nothing is written on the standard output.
+
+## Build and run
+
+Requirements: a C11 compiler and `make` (Linux or macOS).
+
+```bash
+make
+./antman/antman tests/fixtures/samples/sunset.ppm 3 > sunset.ant
+./giantman/giantman sunset.ant 3 | cmp - tests/fixtures/samples/sunset.ppm && echo identical
+```
+
+## How it compresses
+
+One adaptive binary range coder (the arithmetic coder of LZMA) codes every decision, with a
+probability that learns from the file. Three models sit on top of it:
+
+- **General model**, for text, HTML and anything else: LZ77. A repeat becomes a reference to
+  its first appearance (length and distance), found with hash chains and one step of lazy
+  matching; a repeat of the last distance is cheaper still.
+- **Image model**, for a P3 file whose exact bytes can be written back: the blanks between
+  numbers are kept aside, and each pixel is coded as "same colour as a neighbour", "one of the
+  last 16 colours", or a prediction of each sample from its neighbours (the median edge
+  predictor of JPEG-LS) plus the error.
+- **Stored**, when neither makes the file smaller.
+
+The format and the choices behind it: [docs/adr/0001-compression-design.md](docs/adr/0001-compression-design.md).
+
+## Compression results
+
+Compressed size in percent of the original (lower is better), measured by `make bench`, which
+also decompresses and compares every antman result:
+
+| Files | Original | antman | gzip -9 | bzip2 -9 | xz -9 |
+|---|---:|---:|---:|---:|---:|
+| Epitech HTML pages (5) | 2,201,906 | 17.5 % | 20.4 % | 17.5 % | 16.3 % |
+| Epitech song lyrics (6) | 17,282 | 40.5 % | 40.5 % | 39.9 % | 42.5 % |
+| Epitech PPM images (4) | 5,974,774 | **8.7 %** | 20.3 % | 15.0 % | 15.2 % |
+| Canterbury corpus (11) | 2,810,784 | 19.8 % | 25.9 % | 19.3 % | 17.5 % |
+| All (26) | 11,004,746 | 13.3 % | 21.8 % | 16.6 % | 16.1 % |
+
+- PPM images are where the dedicated model pays: a photo shrinks to 10.5 % against 19 % for xz.
+- Text and HTML land between gzip and xz: antman is smaller than `gzip -9` on 20 of the 26 files
+  and at most 0.9 points behind on the others. On long English text, bzip2 and xz do better
+  (Alice in Wonderland: 34.3 % against 28.4 % for bzip2).
+- Song lyrics are 2 KB files: every compressor ends near 40 %.
+
+## Architecture
+
+```
+lib/       range_coder    adaptive binary range coder: the only place bits are written
+           match_finder   hash chains: earlier occurrences of the next bytes
+           lz_tokens      literals, matches and repeats, and their probabilities
+           lz_encoder     the parse: which token at each position (general model)
+           lz_decoder     every length and distance checked before use
+           ppm_layout     P3 parsing, only for layouts that can be written back exactly
+           image_model    neighbour colours, palette, prediction of samples
+           ppm_codec      image mode: layout through LZ77, pixels through the image model
+           container      14 byte header: magic, version, type, model, size, CRC-32
+           codec          picks the model, stores what does not shrink, checks the result
+           cli            the command line shared by both programs
+antman/    compresses to the standard output
+giantman/  decompresses to the standard output
+web/       TypeScript page around the WebAssembly builds (see web/README.md)
+```
+
+Encoder and decoder of the image model are the same code, run in two directions, so they cannot
+drift apart. Decoding memory follows the data actually produced, not the size a header claims.
+
+## Tests
+
+```bash
+make tests_run      # all of the following but fuzz
+make unit           # 52 Criterion unit tests
+make cli            # 72 runs of the real binaries: round trips and every misuse
+make robustness     # 36,191 damaged inputs under AddressSanitizer and UBSan
+make property       # 7,200 generated round trips under AddressSanitizer and UBSan
+make fuzz CC=clang  # libFuzzer: the decoder on any input, the round trip of any input
+make bench          # the table above
+```
+
+- **Round trips**: every Epitech file, the 13 samples with each of the 3 types, the Canterbury
+  corpus, empty files, one byte, the 256 byte values, zero bytes inside text, CRLF, no final
+  newline, P3 images in every layout, valid or cut.
+- **Damaged input**: every compressed sample truncated at 300 lengths and damaged 1,500 times.
+  Each copy must be refused, or decode to exactly the original.
+- **Web**: 57 Vitest tests (the WebAssembly builds on every sample and type, fast-check
+  properties) and 26 Playwright tests in Chromium, desktop and Pixel 7.
+
+Details: [tests/README.md](tests/README.md). What was wrong with the 2023 version, and how each
+problem was fixed: [docs/audit-2023.md](docs/audit-2023.md).
+
+## Deployment
+
+Each push to `main` that passes every check publishes the web demo as a signed image holding
+only its files (`web/site.Dockerfile`), with a build provenance attestation. The server installs
+it after checking that the signature comes from this repository's workflow on `main`.
+
+## About
+
+Epitech project (first year, C programming module, 2023), started in a team of two. The 2023
+version stopped before compressing anything. Revised in 2026: the compressor and decompressor
+written in full, the format, the tests, and the web demo.
