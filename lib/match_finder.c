@@ -8,6 +8,7 @@
 */
 
 #include <stdlib.h>
+#include "bytes.h"
 #include "match_finder.h"
 
 #define HASH_BITS 16
@@ -35,8 +36,8 @@ bool match_finder_init(match_finder_t *finder, const uint8_t *data,
     finder->size = size;
     finder->next = 0;
     finder->window_mask = window - 1;
-    finder->head = calloc((size_t)1 << HASH_BITS, sizeof(uint32_t));
-    finder->chain = calloc(window, sizeof(uint32_t));
+    finder->head = alloc_u32_zeroed((size_t)1 << HASH_BITS);
+    finder->chain = alloc_u32_zeroed(window);
     if (finder->head == NULL || finder->chain == NULL) {
         match_finder_free(finder);
         return false;

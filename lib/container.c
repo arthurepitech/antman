@@ -6,7 +6,7 @@
 */
 
 #include <stdbool.h>
-#include <string.h>
+#include "bytes.h"
 #include "container.h"
 
 #define MAGIC "ANT"
@@ -30,7 +30,7 @@ static uint32_t read_u32(const uint8_t *in)
 void container_write_header(uint8_t out[CONTAINER_HEADER_SIZE],
     const container_header_t *header)
 {
-    memcpy(out, MAGIC, MAGIC_SIZE);
+    bytes_copy(out, MAGIC, MAGIC_SIZE);
     out[3] = CONTAINER_VERSION;
     out[4] = (uint8_t)header->type;
     out[5] = (uint8_t)header->model;
@@ -52,7 +52,7 @@ static bool valid_fields(const uint8_t *data)
 codec_status_t container_read_header(const uint8_t *data, size_t size,
     container_header_t *header)
 {
-    if (size < MAGIC_SIZE || memcmp(data, MAGIC, MAGIC_SIZE) != 0)
+    if (size < MAGIC_SIZE || !bytes_equal(data, MAGIC, MAGIC_SIZE))
         return CODEC_NOT_COMPRESSED;
     if (size < MAGIC_SIZE + 1)
         return CODEC_TRUNCATED;

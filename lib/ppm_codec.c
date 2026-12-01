@@ -8,7 +8,7 @@
 ** announced by the container.
 */
 
-#include <string.h>
+#include "bytes.h"
 #include "image_model.h"
 #include "lz_model.h"
 #include "ppm_codec.h"
@@ -88,7 +88,7 @@ static codec_status_t emit_sample(ppm_decoder_t *decoder, uint16_t sample)
     if (left == 0)
         return CODEC_CORRUPTED;
     start = decoder->separators.data + decoder->next_separator;
-    end = memchr(start, 0, left);
+    end = bytes_find(start, 0, left);
     if (end == NULL)
         return CODEC_CORRUPTED;
     status = emit(decoder, start, (size_t)(end - start));
@@ -136,12 +136,27 @@ static codec_status_t decode_layout(ppm_decoder_t *decoder,
     return status;
 }
 
+static void decoder_init(ppm_decoder_t *decoder, range_decoder_t *rc,
+    size_t size, byte_buffer_t *out)
+{
+    decoder->rc = rc;
+    decoder->size = size;
+    decoder->out = out;
+    buffer_init(&decoder->header);
+    buffer_init(&decoder->separators);
+    buffer_init(&decoder->trailer);
+    decoder->next_separator = 0;
+}
+
 codec_status_t ppm_decode(range_decoder_t *rc, size_t size,
     byte_buffer_t *out)
 {
-    ppm_decoder_t decoder = {rc, size, out, {0}, {0}, {0}, 0};
+    ppm_decoder_t decoder;
     ppm_header_t header;
-    codec_status_t status = decode_layout(&decoder, &header);
+    codec_status_t status = CODEC_OK;
+
+    decoder_init(&decoder, rc, size, out);
+    status = decode_layout(&decoder, &header);
 
     if (status == CODEC_OK)
         status = decode_samples(&decoder, &header);

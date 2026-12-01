@@ -86,12 +86,17 @@ static match_t put_next_token(lz_encoder_t *encoder, match_t current)
 codec_status_t lz_encode(range_encoder_t *rc, const uint8_t *data,
     size_t size)
 {
-    lz_encoder_t encoder = {rc, malloc(sizeof(lz_tokens_t)), {0}, data,
-        size, 0};
+    lz_encoder_t encoder;
     match_t current = {0, 0};
 
-    if (encoder.tokens == NULL
-        || !match_finder_init(&encoder.finder, data, size)) {
+    encoder.rc = rc;
+    encoder.data = data;
+    encoder.size = size;
+    encoder.pos = 0;
+    encoder.tokens = malloc(sizeof(lz_tokens_t));
+    if (encoder.tokens == NULL)
+        return CODEC_NO_MEMORY;
+    if (!match_finder_init(&encoder.finder, data, size)) {
         free(encoder.tokens);
         return CODEC_NO_MEMORY;
     }

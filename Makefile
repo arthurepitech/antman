@@ -9,8 +9,16 @@ CC			?=	cc
 CFLAGS		+=	-std=c11 -Wall -Wextra -Wpedantic -Wshadow -Wformat=2 \
 				-Wconversion -Wsign-conversion -O2
 CPPFLAGS	+=	-Iinclude
+# The subject authorizes open, read, write, close, malloc, free and stat
+# only: no builtin, no fortified variant, and (for GCC) no loop turned into a
+# call to memcpy or memset. Kept apart from CFLAGS, which callers override.
+GCC_ONLY	:=	$(if $(findstring Free Software,$(shell $(CC) --version \
+				2>/dev/null)),-fno-tree-loop-distribute-patterns)
+SUBJECT_FLAGS	=	-fno-builtin -U_FORTIFY_SOURCE $(GCC_ONLY)
 
 LIB_SRC		=	lib/byte_buffer.c		\
+				lib/bytes.c				\
+				lib/output.c			\
 				lib/file_io.c			\
 				lib/crc32.c				\
 				lib/range_coder.c		\
@@ -41,10 +49,12 @@ FUZZ_TIME	?=	60
 all: $(ANTMAN) $(GIANTMAN)
 
 $(ANTMAN): $(LIB_SRC) antman/src/main.c $(HEADERS)
-	$(CC) $(CFLAGS) $(CPPFLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS)
+	$(CC) $(CFLAGS) $(SUBJECT_FLAGS) $(CPPFLAGS) -o $@ $(filter %.c,$^) \
+		$(LDFLAGS)
 
 $(GIANTMAN): $(LIB_SRC) giantman/src/main.c $(HEADERS)
-	$(CC) $(CFLAGS) $(CPPFLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS)
+	$(CC) $(CFLAGS) $(SUBJECT_FLAGS) $(CPPFLAGS) -o $@ $(filter %.c,$^) \
+		$(LDFLAGS)
 
 $(UNIT_TESTS): $(LIB_SRC) $(wildcard tests/unit/*.c) $(HEADERS) tests/unit/helpers.h
 	$(CC) $(CFLAGS) $(CPPFLAGS) $(TEST_FLAGS) --coverage -o $@ \

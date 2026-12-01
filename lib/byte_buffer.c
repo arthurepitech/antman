@@ -7,8 +7,8 @@
 
 #include <stdint.h>
 #include <stdlib.h>
-#include <string.h>
 #include "byte_buffer.h"
+#include "bytes.h"
 
 #define MIN_CAPACITY 64
 
@@ -39,9 +39,12 @@ bool buffer_reserve(byte_buffer_t *buffer, size_t extra)
         return true;
     while (capacity < needed)
         capacity = capacity > SIZE_MAX / 2 ? needed : capacity * 2;
-    grown = realloc(buffer->data, capacity);
+    grown = malloc(capacity);
     if (grown == NULL)
         return false;
+    if (buffer->size > 0)
+        bytes_copy(grown, buffer->data, buffer->size);
+    free(buffer->data);
     buffer->data = grown;
     buffer->capacity = capacity;
     return true;
@@ -53,7 +56,7 @@ bool buffer_append(byte_buffer_t *buffer, const uint8_t *data, size_t size)
         return true;
     if (!buffer_reserve(buffer, size))
         return false;
-    memcpy(buffer->data + buffer->size, data, size);
+    bytes_copy(buffer->data + buffer->size, data, size);
     buffer->size += size;
     return true;
 }

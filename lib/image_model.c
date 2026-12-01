@@ -15,7 +15,7 @@
 */
 
 #include <stdlib.h>
-#include <string.h>
+#include "bytes.h"
 #include "image_model.h"
 
 #define PALETTE_MATCH IMAGE_CANDIDATES
@@ -80,6 +80,11 @@ static uint32_t code_tree(coder_t *coder, rc_prob_t *probs, unsigned count,
     return node - (1u << count);
 }
 
+static int magnitude_of(int value)
+{
+    return value < 0 ? -value : value;
+}
+
 static unsigned bit_length(uint32_t value)
 {
     unsigned bits = 0;
@@ -103,10 +108,10 @@ codec_status_t image_model_init(image_model_t *model, uint32_t width,
     model->y = 0;
     model->last_match = NO_MATCH;
     model->palette_size = 0;
-    model->above = calloc(samples, sizeof(uint16_t));
-    model->row = calloc(samples, sizeof(uint16_t));
-    model->recent = calloc((size_t)RECENT_STRIDE << IMAGE_RECENT_BITS,
-        sizeof(uint16_t));
+    model->above = alloc_u16_zeroed(samples);
+    model->row = alloc_u16_zeroed(samples);
+    model->recent = alloc_u16_zeroed((size_t)RECENT_STRIDE
+        << IMAGE_RECENT_BITS);
     if (model->above == NULL || model->row == NULL || model->recent == NULL) {
         image_model_free(model);
         return CODEC_NO_MEMORY;
@@ -153,7 +158,19 @@ static neighbours_t neighbours_of(const image_model_t *model, uint32_t x)
 
 static bool same_pixel(const uint16_t *a, const uint16_t *b)
 {
-    return memcmp(a, b, IMAGE_CHANNELS * sizeof(uint16_t)) == 0;
+    return a[0] == b[0] && a[1] == b[1] && a[2] == b[2];
+}
+
+/* The source may be the destination's own slot of the recent table. */
+static void copy_pixel(uint16_t *to, const uint16_t *from)
+{
+    uint16_t red = from[0];
+    uint16_t green = from[1];
+    uint16_t blue = from[2];
+
+    to[0] = red;
+    to[1] = green;
+    to[2] = blue;
 }
 
 static unsigned equality_pattern(const neighbours_t *around)
@@ -220,8 +237,9 @@ static prediction_t predict(const image_model_t *model,
     int up_left = around->north_west[channel];
     int up_right = around->north_east[channel];
     int value = median_edge(left, up, up_left) + state.correction;
-    unsigned activity = (unsigned)(abs(left - up_left) + abs(up - up_left)
-        + abs(up - up_right)) >> model->activity_shift;
+    unsigned activity = (unsigned)(magnitude_of(left - up_left)
+        + magnitude_of(up - up_left) + magnitude_of(up - up_right))
+        >> model->activity_shift;
     unsigned level = bit_length(activity);
 
     if (level >= IMAGE_ACTIVITY_LEVELS)
@@ -236,7 +254,7 @@ static prediction_t predict(const image_model_t *model,
 
 static sample_state_t next_state(int error, int correction)
 {
-    unsigned size = (unsigned)abs(error);
+    unsigned size = (unsigned)magnitude_of(error);
 
     return (sample_state_t){correction, size == 0 ? 0 : (size < 3 ? 1 : 2)};
 }
@@ -251,7 +269,7 @@ static uint32_t fold(int error, int predicted, uint32_t maxval)
     uint32_t down = (uint32_t)predicted;
     uint32_t up = maxval - down;
     uint32_t near = up < down ? up : down;
-    uint32_t size = (uint32_t)abs(error);
+    uint32_t size = (uint32_t)magnitude_of(error);
 
     if (size <= near)
         return error > 0 ? 2 * size - 1 : 2 * size;
@@ -324,8 +342,7 @@ static void code_candidates(image_model_t *model, coder_t *coder,
         if (code_bit(coder,
             &model->same[candidate->id][pattern][context->last],
             same_pixel(context->pixel, candidate->pixel)) == 1) {
-            memmove(context->pixel, candidate->pixel,
-                IMAGE_CHANNELS * sizeof(uint16_t));
+            copy_pixel(context->pixel, candidate->pixel);
             model->last_match = candidate->id;
             return;
         }
@@ -366,8 +383,7 @@ static codec_status_t code_palette(image_model_t *model, coder_t *coder,
     index = code_tree(coder, model->palette_index, IMAGE_PALETTE_BITS, found);
     if (index >= count)
         return CODEC_CORRUPTED;
-    memcpy(context->pixel, model->palette[choices[index]],
-        IMAGE_CHANNELS * sizeof(uint16_t));
+    copy_pixel(context->pixel, model->palette[choices[index]]);
     model->last_match = PALETTE_MATCH;
     return CODEC_OK;
 }
@@ -385,9 +401,9 @@ static void remember_colour(image_model_t *model, const uint16_t *pixel)
             model->palette_size++;
         position = model->palette_size - 1;
     }
-    memmove(model->palette[1], model->palette[0],
+    bytes_move(model->palette[1], model->palette[0],
         position * sizeof(model->palette[0]));
-    memcpy(model->palette[0], pixel, sizeof(model->palette[0]));
+    copy_pixel(model->palette[0], pixel);
 }
 
 static codec_status_t code_pixel(image_model_t *model, coder_t *coder,
@@ -408,7 +424,7 @@ static codec_status_t code_pixel(image_model_t *model, coder_t *coder,
         status = code_palette(model, coder, &context);
     if (status != CODEC_OK)
         return status;
-    memcpy(context.slot, context.pixel, IMAGE_CHANNELS * sizeof(uint16_t));
+    copy_pixel(context.slot, context.pixel);
     context.slot[IMAGE_CHANNELS] = 1;
     remember_colour(model, context.pixel);
     return status;
@@ -433,7 +449,7 @@ void image_encode_row(image_model_t *model, range_encoder_t *rc,
 {
     coder_t coder = {rc, NULL};
 
-    memcpy(model->row, samples,
+    bytes_copy(model->row, samples,
         (size_t)model->width * IMAGE_CHANNELS * sizeof(uint16_t));
     code_row(model, &coder);
 }
