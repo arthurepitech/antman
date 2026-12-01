@@ -90,6 +90,16 @@ expect 84 "giantman: cut.ant: truncated: the compressed data stops too early" "$
 expect 84 "" "$giantman" flipped.ant 1
 expect 0 "" "$antman" -h
 expect 0 "" "$giantman" --help
+cp song.txt readonly.txt
+chmod 444 readonly.txt
+expect 0 "" "$antman" readonly.txt 1
+"$antman" readonly.txt 1 > readonly.ant
+chmod 444 readonly.ant
+if "$giantman" readonly.ant 1 | cmp -s - song.txt; then
+    passed=$((passed + 1))
+else
+    fail "a read-only compressed file does not come back"
+fi
 if [ "$(id -u)" -ne 0 ]; then
     cp song.txt locked.txt
     chmod 000 locked.txt
