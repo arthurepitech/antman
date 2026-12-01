@@ -9,7 +9,8 @@
 | `robustness/` | Damaged copies of compressed files, decoded in memory under ASan and UBSan |
 | `property/` | Generated inputs (bytes, runs, words, P3 images in any layout), each compressed and decompressed |
 | `fuzz/` | libFuzzer targets: the decoder on any input, the round trip of any input |
-| `bench/` | `ratios.sh`: sizes next to gzip, bzip2 and xz on the Epitech files and the Canterbury corpus |
+| `bench/` | `ratios.sh`: sizes next to gzip, bzip2 and xz on the samples and the Canterbury corpus |
+| `ci/` | Tests of `ci/check_subject.py`, on the built binaries (x86-64 Linux) |
 
 ## Running them
 
@@ -19,8 +20,11 @@ make fuzz CC=clang  # needs LLVM clang; FUZZ_TIME=60 seconds per target by defau
 make bench          # downloads the Canterbury corpus once (SHA-256 checked)
 ```
 
-On macOS, Criterion comes from Homebrew: `make unit CPPFLAGS="-Iinclude -I/opt/homebrew/include"
+On macOS, Criterion comes from Homebrew: `make unit CPPFLAGS="-I/opt/homebrew/include"
 LDFLAGS="-L/opt/homebrew/lib"`.
+
+The subject's check runs on x86-64 Linux only: `make check-functions`, then
+`python3 -m unittest discover -s tests/ci`.
 
 ## The Epitech files, locally
 

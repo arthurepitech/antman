@@ -1,7 +1,7 @@
 # antman and giantman
 
-A lossless compressor (`antman`) and its decompressor (`giantman`), in C11, without any
-dependency. They are tuned for song lyrics, HTML pages and plain PPM images, work on any file,
+A lossless compressor (`antman`) and its decompressor (`giantman`), in C11, calling only the
+seven functions the Epitech subject authorizes. They are tuned for song lyrics, HTML pages and plain PPM images, work on any file,
 and give back every byte. The same code also runs in the browser, compiled to WebAssembly:
 **[antman.adsdevelopment.site](https://antman.adsdevelopment.site)**.
 
@@ -16,12 +16,36 @@ and give back every byte. The same code also runs in the browser, compiled to We
 - A damaged, truncated or foreign file is refused with a message and exit code 84, never read out
   of bounds, and nothing is written on the standard output.
 
+## The subject's rules
+
+The subject ([B-CPE-110 Antman](https://github.com/Studio-17/Epitech-Subjects/blob/main/Semester-1/B-CPE-110/Antman/Antman/Antman.pdf))
+asks for two binaries, `antman/antman` and `giantman/giantman`, each folder with its Makefile and
+a Makefile at the root building both (rules `re`, `clean`, `fclean`); errors on the error
+output with exit status 84; files of any byte value that may only be read. And: "The only
+system calls allowed are the following ones": `open`, `read`, `write`, `close`, `malloc`,
+`free`, `stat`.
+
+So no `exit` (main returns 84), no `fstat`, no `errno` or `strerror`, no `realloc`, `calloc`,
+`mem*`, `str*` or stdio. The memory and text helpers (`lib/bytes.c`) and the messages
+(`lib/output.c`) are written for the project, a failure is named by the step that failed (`stat`
+then `open`), and `build.mk` keeps the compiler from adding calls of its own
+([ADR 0002](docs/adr/0002-subject-functions.md)).
+
+```bash
+make check-functions   # on x86-64 Linux: every Makefile rule, then nm -u on both binaries
+```
+
+`ci/check_subject.py` fails CI on any imported function missing from
+`subject/allowed-functions.txt`, and writes `functions.json`, which the site shows for the commit
+it is built from. Both binaries import `close`, `free`, `malloc`, `open`, `read`, `stat` and
+`write`, plus the symbols of the C start-up code.
+
 ## Build and run
 
 Requirements: a C11 compiler and `make` (Linux or macOS).
 
 ```bash
-make
+make                   # or make -C antman, make -C giantman
 ./antman/antman tests/fixtures/samples/sunset.ppm 3 > sunset.ant
 ./giantman/giantman sunset.ant 3 | cmp - tests/fixtures/samples/sunset.ppm && echo identical
 ```
@@ -80,8 +104,12 @@ lib/       range_coder    adaptive binary range coder: the only place bits are w
            container      14 byte header: magic, version, type, model, size, CRC-32
            codec          picks the model, stores what does not shrink, checks the result
            cli            the command line shared by both programs
-antman/    compresses to the standard output
-giantman/  decompresses to the standard output
+           bytes, output  copies, comparisons and text written with write only
+           file_io        reading a file with stat, open, read and close
+antman/    compresses to the standard output (its own Makefile)
+giantman/  decompresses to the standard output (its own Makefile)
+build.mk   flags and sources shared by the three Makefiles
+ci/        check_subject.py: the subject's rules on the delivered binaries
 web/       TypeScript page around the WebAssembly builds (see web/README.md)
 ```
 
@@ -92,8 +120,8 @@ drift apart. Decoding memory follows the data actually produced, not the size a 
 
 ```bash
 make tests_run      # all of the following but fuzz
-make unit           # 52 Criterion unit tests
-make cli            # 57 runs of the real binaries: round trips and every misuse
+make unit           # 58 Criterion unit tests
+make cli            # 59 runs of the real binaries: round trips, read-only files, every misuse
 make robustness     # 22,023 damaged inputs under AddressSanitizer and UBSan
 make property       # 7,200 generated round trips under AddressSanitizer and UBSan
 make fuzz CC=clang  # libFuzzer: the decoder on any input, the round trip of any input
@@ -106,8 +134,11 @@ make bench          # the table above
   they are present locally (see [tests/README.md](tests/README.md)).
 - **Damaged input**: every compressed sample truncated at 300 lengths and damaged 1,500 times.
   Each copy must be refused, or decode to exactly the original.
-- **Web**: 57 Vitest tests (the WebAssembly builds on every sample and type, fast-check
-  properties) and 26 Playwright tests in Chromium, desktop and Pixel 7.
+- **Subject**: `ci/check_subject.py` on the delivered binaries (every Makefile rule, every
+  imported function), and 4 tests of the check itself in `tests/ci`.
+- **Web**: 68 Vitest tests (the WebAssembly builds on every sample and type, fast-check
+  properties, every state of the subject check) and 32 Playwright tests in Chromium, desktop
+  and Pixel 7.
 
 Details: [tests/README.md](tests/README.md). What was wrong with the 2023 version, and how each
 problem was fixed: [docs/audit-2023.md](docs/audit-2023.md).
