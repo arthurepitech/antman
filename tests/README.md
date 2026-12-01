@@ -23,8 +23,8 @@ make bench          # downloads the Canterbury corpus once (SHA-256 checked)
 On macOS, Criterion comes from Homebrew: `make unit CPPFLAGS="-I/opt/homebrew/include"
 LDFLAGS="-L/opt/homebrew/lib"`.
 
-The subject's check runs on x86-64 Linux only: `make check-functions`, then
-`python3 -m unittest discover -s tests/ci`.
+The subject's check runs in the pinned Debian image CI uses, with Docker on x86-64:
+`make check-functions` (it also runs the tests of `tests/ci`).
 
 ## The Epitech files, locally
 

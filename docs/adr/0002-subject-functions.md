@@ -27,10 +27,14 @@ array `memset`, `abs` a call to the library once builtins are off, and a fortifi
   `CFLAGS`, so a caller overriding `CFLAGS` keeps it. Large structures are filled field by field
   rather than copied or initialized as a whole.
 - **Checked on the delivered binaries**: `ci/check_subject.py` builds with the project's
-  Makefiles on x86-64 Linux, runs every rule (root, `antman/`, `giantman/`), reads `nm -u`, and
-  fails on any function missing from `subject/allowed-functions.txt`. The symbols of the
+  Makefiles on x86-64 Linux, inside the Debian image of `ci/subject.Dockerfile` pinned by
+  digest (Ubuntu's gcc, on the CI runner, fortifies and protects the stack by default; Debian's
+  does not, so the record is what the delivered Makefiles produce). It runs every rule (root,
+  `antman/`, `giantman/`), reads `nm -u`, and fails on any function missing from
+  `subject/allowed-functions.txt`. The symbols of the
   compiler and of the C start-up code (`__libc_start_main`, `__cxa_finalize`, `__gmon_start__`,
-  `__stack_chk_fail`, `_ITM_*`) are listed apart. Its `functions.json` is embedded by the site
+  `__stack_chk_fail`, `_ITM_*`) are listed apart; no `__*_chk` name is ever read as its plain
+  function. `functions.json` records the image and the compiler, and is embedded by the site
   build of the same CI run, which shows it as verified only for its own commit.
 
 Tests, fuzz targets and the WebAssembly glue may use anything: only the two binaries are

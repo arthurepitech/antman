@@ -10,8 +10,9 @@ Usage: ci/check_subject.py OUTPUT.json
   read, write, close, malloc, free, stat); the symbols of the compiler and of the C start-up
   code are listed apart.
 
-Runs on x86-64 Linux, where the binaries are delivered. The exit status is 1 on any
-violation, so CI fails; the JSON says what was seen, for the site.
+Runs on x86-64 Linux, where the binaries are delivered: CI runs it inside the pinned Debian
+image of ci/subject.Dockerfile (ci/check_in_debian.sh), whose name it records. The exit status
+is 1 on any violation, so CI fails; the JSON says what was seen, for the site.
 """
 
 from __future__ import annotations
@@ -162,6 +163,7 @@ def main() -> None:
         "runner": f"{platform.system()} {platform.machine()}, "
         f"{platform.freedesktop_os_release().get('PRETTY_NAME', '')}",
         "compiler": run([compiler, "--version"]).splitlines()[0],
+        "image": os.environ.get("CHECK_IMAGE", ""),
         "allowed": allowed,
         "makefile": rules,
         "binaries": binaries,

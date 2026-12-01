@@ -48,9 +48,9 @@ tests_run: unit cli robustness property
 
 # Fails when a Makefile rule misbehaves or a delivered binary imports a
 # function the subject does not authorize; writes functions.json for the web
-# demo. Linux x86-64 only, where the binaries are delivered.
+# demo. Built in the pinned Debian image CI uses: needs Docker on x86-64.
 check-functions:
-	python3 ci/check_subject.py functions.json
+	sh ci/check_in_debian.sh functions.json
 
 # libFuzzer needs LLVM clang (Apple's has none): make fuzz CC=clang
 fuzz: all

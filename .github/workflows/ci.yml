@@ -42,10 +42,8 @@ jobs:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
         with:
           persist-credentials: false
-      - name: Makefile rules and imported functions of the delivered binaries
-        run: python3 ci/check_subject.py functions.json
-      - name: Tests of the check
-        run: python3 -m unittest discover -s tests/ci -v
+      - name: Makefile rules and imported functions, built in the pinned Debian image
+        run: sh ci/check_in_debian.sh functions.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: functions
