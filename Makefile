@@ -30,6 +30,9 @@ ANTMAN		=	antman/antman
 GIANTMAN	=	giantman/giantman
 UNIT_TESTS	=	unit_tests
 SANITIZE	=	-fsanitize=address,undefined -fno-sanitize-recover=all -g
+# Fake stacks make the small per pixel functions 60 times slower; the fuzz
+# targets keep that check.
+SANITIZE_RUN	=	ASAN_OPTIONS=detect_stack_use_after_return=0
 # Criterion's headers are not pedantic C11 clean, and tests compare enums.
 TEST_FLAGS	=	-Wno-pedantic -Wno-conversion -Wno-sign-conversion
 DAMAGED		=	tests/fixtures/samples/* tests/fixtures/epitech/lyr/* \
@@ -58,12 +61,12 @@ cli: all
 robustness:
 	$(CC) $(CFLAGS) $(CPPFLAGS) $(SANITIZE) -o robustness_tests \
 		$(LIB_SRC) tests/robustness/robustness.c $(LDFLAGS)
-	./robustness_tests $(DAMAGED)
+	$(SANITIZE_RUN) ./robustness_tests $(DAMAGED)
 
 property:
 	$(CC) $(CFLAGS) $(CPPFLAGS) $(SANITIZE) -o property_tests \
 		$(LIB_SRC) tests/property/property.c $(LDFLAGS)
-	./property_tests
+	$(SANITIZE_RUN) ./property_tests
 
 tests_run: unit cli robustness property
 
