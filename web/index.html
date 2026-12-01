@@ -76,9 +76,9 @@
         </section>
 
         <ul class="metrics" aria-label="Key figures">
-          <li><strong>26/26</strong><span>test files given back identical, from Epitech and the Canterbury corpus</span></li>
-          <li><strong>8.7 %</strong><span>size of the Epitech PPM images once compressed (xz: 15.2 %)</span></li>
-          <li><strong>36,191</strong><span>damaged compressed files refused, never read out of bounds</span></li>
+          <li><strong>24/24</strong><span>test files given back identical: the samples and the Canterbury corpus</span></li>
+          <li><strong>10.3 %</strong><span>size of the PPM samples once compressed (xz: 15.8 %)</span></li>
+          <li><strong>22,023</strong><span>damaged compressed files refused, never read out of bounds</span></li>
           <li>
             <strong>31 KB</strong><span>per program in WebAssembly, no server needed</span>
             <span class="metrics__tags"><span class="tag">antman</span><span class="tag">giantman</span></span>
@@ -247,8 +247,8 @@
           </header>
           <ul class="quality">
             <li class="quality__item"><strong>52</strong><h3>C unit tests</h3><p>Criterion: range coder, models, parser, container, command line, with a regression test for each bug found.</p></li>
-            <li class="quality__item"><strong>72</strong><h3>Command line cases</h3><p>The real binaries on every sample and Epitech file, and every misuse: exit code 84, exact message, empty output.</p></li>
-            <li class="quality__item"><strong>36,191</strong><h3>Damaged files</h3><p>Truncated and corrupted copies, decoded under AddressSanitizer and UBSan: refused, or exactly the original.</p></li>
+            <li class="quality__item"><strong>57</strong><h3>Command line cases</h3><p>The real binaries on every sample with each type, and every misuse: exit code 84, exact message, empty output.</p></li>
+            <li class="quality__item"><strong>22,023</strong><h3>Damaged files</h3><p>Truncated and corrupted copies, decoded under AddressSanitizer and UBSan: refused, or exactly the original.</p></li>
             <li class="quality__item"><strong>7,200</strong><h3>Generated round trips</h3><p>Random bytes, runs, words and PPM images in every layout, plus libFuzzer on the decoder and the round trip.</p></li>
           </ul>
         </section>

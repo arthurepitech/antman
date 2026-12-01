@@ -44,22 +44,27 @@ The format and the choices behind it: [docs/adr/0001-compression-design.md](docs
 
 ## Compression results
 
-Compressed size in percent of the original (lower is better), measured by `make bench`, which
-also decompresses and compares every antman result:
+Compressed size in percent of the original (lower is better), measured by `make bench` on the
+generated samples and on the [Canterbury corpus](https://corpus.canterbury.ac.nz/), which the
+script downloads from its official site and checks against a pinned SHA-256. Every antman
+result is decompressed and compared before it is counted.
 
 | Files | Original | antman | gzip -9 | bzip2 -9 | xz -9 |
 |---|---:|---:|---:|---:|---:|
-| Epitech HTML pages (5) | 2,201,906 | 17.5 % | 20.4 % | 17.5 % | 16.3 % |
-| Epitech song lyrics (6) | 17,282 | 40.5 % | 40.5 % | 39.9 % | 42.5 % |
-| Epitech PPM images (4) | 5,974,774 | **8.7 %** | 20.3 % | 15.0 % | 15.2 % |
+| Samples: text and HTML (3) | 10,524 | 17.0 % | 17.4 % | 20.9 % | 18.7 % |
+| Samples: PPM images (4) | 410,341 | **10.3 %** | 19.7 % | 15.4 % | 15.8 % |
+| Samples: edge cases (6) | 106,282 | 4.2 % | 4.4 % | 4.9 % | 4.6 % |
 | Canterbury corpus (11) | 2,810,784 | 19.8 % | 25.9 % | 19.3 % | 17.5 % |
-| All (26) | 11,004,746 | 13.3 % | 21.8 % | 16.6 % | 16.1 % |
+| All (24) | 3,337,931 | 18.1 % | 24.4 % | 18.4 % | 16.9 % |
 
-- PPM images are where the dedicated model pays: a photo shrinks to 10.5 % against 19 % for xz.
-- Text and HTML land between gzip and xz: antman is smaller than `gzip -9` on 20 of the 26 files
-  and at most 0.9 points behind on the others. On long English text, bzip2 and xz do better
-  (Alice in Wonderland: 34.3 % against 28.4 % for bzip2).
-- Song lyrics are 2 KB files: every compressor ends near 40 %.
+- PPM images are where the dedicated model pays: the photo like sample shrinks to 9.8 %
+  against 14.0 % for xz, the netpbm style gradient to 7.2 % against 26.8 %.
+- Text and HTML land between gzip and xz: antman is smaller than `gzip -9` on 18 of the 23
+  non empty files and at most 1.3 points behind on the others. On long English text, bzip2 and
+  xz do better (Alice in Wonderland: 34.3 % against 28.4 % for bzip2).
+- Measured locally on the files Epitech gave for the project, which are not published (song
+  lyrics, saved web pages and pictures that belong to others): HTML pages 17.5 % (xz 16.3 %),
+  song lyrics 40.5 % (gzip 40.5 %), PPM images 8.7 % (xz 15.2 %).
 
 ## Architecture
 
@@ -88,16 +93,17 @@ drift apart. Decoding memory follows the data actually produced, not the size a 
 ```bash
 make tests_run      # all of the following but fuzz
 make unit           # 52 Criterion unit tests
-make cli            # 72 runs of the real binaries: round trips and every misuse
-make robustness     # 36,191 damaged inputs under AddressSanitizer and UBSan
+make cli            # 57 runs of the real binaries: round trips and every misuse
+make robustness     # 22,023 damaged inputs under AddressSanitizer and UBSan
 make property       # 7,200 generated round trips under AddressSanitizer and UBSan
 make fuzz CC=clang  # libFuzzer: the decoder on any input, the round trip of any input
 make bench          # the table above
 ```
 
-- **Round trips**: every Epitech file, the 13 samples with each of the 3 types, the Canterbury
-  corpus, empty files, one byte, the 256 byte values, zero bytes inside text, CRLF, no final
-  newline, P3 images in every layout, valid or cut.
+- **Round trips**: the 13 samples with each of the 3 types, the Canterbury corpus, empty files,
+  one byte, the 256 byte values, zero bytes inside text, CRLF, no final newline, P3 images in
+  every layout, valid or cut. The Epitech files join the command line and benchmark runs when
+  they are present locally (see [tests/README.md](tests/README.md)).
 - **Damaged input**: every compressed sample truncated at 300 lengths and damaged 1,500 times.
   Each copy must be refused, or decode to exactly the original.
 - **Web**: 57 Vitest tests (the WebAssembly builds on every sample and type, fast-check

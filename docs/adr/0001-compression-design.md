@@ -57,11 +57,12 @@ header or whose CRC-32 does not match. It writes nothing until all of this is ch
 ## Alternatives considered
 
 - **Huffman coding alone**, the usual choice for this project: simple, but it only uses
-  character frequencies, so HTML and repeated lyrics keep their repeats. On the Epitech HTML
-  files it cannot go below 69 % of the size (their order 0 entropy); this design reaches 17.5 %.
+  character frequencies, so HTML and repeated lyrics keep their repeats. On the HTML sample and
+  the HTML page of the Canterbury corpus it cannot go below 63 % of the size (their order 0
+  entropy); this design reaches 12.8 % and 31.8 %.
 - **Deflate (LZ77 plus Huffman)**: what gzip does. The range coder adapts its probabilities
-  after every bit instead of once per block: antman is smaller than `gzip -9` on 20 of the 26
-  measured files, and at most 0.9 points behind it on the 6 others.
+  after every bit instead of once per block: antman is smaller than `gzip -9` on 18 of the 23
+  non empty published test files, and at most 1.3 points behind it on the 5 others.
 - **Context mixing** (several predictions mixed for each bit): smaller on English text, but
   slower and harder to explain and to test. The general model stays a plain LZ77.
 - **Image model on the PPM text without parsing it**: the sample values are the information;
@@ -69,7 +70,8 @@ header or whose CRC-32 does not match. It writes nothing until all of this is ch
 
 ## Consequences
 
-- PPM images compress to 8.7 % of their size on the Epitech files, against 15 % for xz.
+- The PPM samples compress to 10.3 % of their size, against 15.8 % for xz (8.7 % against
+  15.2 % on the Epitech images, measured locally: those files are not published).
 - Text and HTML land between gzip and xz: smaller than gzip, slightly larger than xz on long
   English text (see the README for the measured figures).
 - A damaged compressed file is refused rather than decoded into wrong bytes: the CRC-32 makes an
