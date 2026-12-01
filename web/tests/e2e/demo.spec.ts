@@ -191,6 +191,32 @@ test.describe("on a phone under 480 px", () => {
   });
 });
 
+test.describe("the third-party software page", () => {
+  const COMPONENTS = ["Emscripten runtime", "musl libc, as adapted by Emscripten", "dlmalloc", "@fontsource-variable/inter", "@fontsource/jetbrains-mono", "rolldown", "vite"];
+
+  test("is linked from the footer and lists every component with its licence text", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("contentinfo").getByRole("link", { name: "Third-party software" }).click();
+    await expect(page).toHaveURL(/third-party\.html$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Third-party software");
+    const table = page.getByRole("region", { name: "Components" });
+    for (const name of COMPONENTS) await expect(table.getByRole("rowheader", { name, exact: true })).toHaveCount(1);
+    await expect(page.locator(".notice")).toHaveCount(COMPONENTS.length);
+    await expect(page.locator(".notice pre").filter({ hasText: "Rich Felker" })).toHaveCount(1);
+    await expect(page.locator(".notice pre").filter({ hasText: "SIL Open Font License" })).toHaveCount(2);
+  });
+
+  test.describe("on a 360 px wide phone", () => {
+    test.use({ viewport: { width: 360, height: 780 } });
+
+    test("never scrolls sideways: the table and the texts wrap or scroll inside", async ({ page }) => {
+      await page.goto("/third-party.html");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Third-party software");
+      expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+    });
+  });
+});
+
 test("the header links to the source code and to LinkedIn, in a new tab", async ({ page }) => {
   await page.goto("/");
   const github = page.getByRole("link", { name: /Source code on GitHub/ });
