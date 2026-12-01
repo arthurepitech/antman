@@ -37,9 +37,9 @@ make check-functions   # Docker on x86-64: every Makefile rule, then nm -u on bo
 
 `ci/check_subject.py` runs inside the Debian image of `ci/subject.Dockerfile`, pinned by digest:
 Debian's gcc neither fortifies (`read` would become `__read_chk`) nor adds stack checks by
-default, so the list is what the project's own Makefiles produce. It fails CI on any imported function missing from
-`subject/allowed-functions.txt`, and writes `functions.json`, which the site shows for the commit
-it is built from. Both binaries import `close`, `free`, `malloc`, `open`, `read`, `stat` and
+default, so the list is what the project's own Makefiles produce. It fails CI on any imported
+function missing from `subject/allowed-functions.txt`, and writes `functions.json`, which the
+site shows for the commit it is built from. Both binaries import `close`, `free`, `malloc`, `open`, `read`, `stat` and
 `write`, plus the symbols of the C start-up code.
 
 ## Build and run
