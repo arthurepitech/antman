@@ -84,6 +84,9 @@ fuzz: all
 	./fuzz_giantman -max_total_time=$(FUZZ_TIME) -max_len=65536 fuzz_corpus
 	./fuzz_round_trip -max_total_time=$(FUZZ_TIME) -max_len=4096
 
+bench: all
+	sh tests/bench/ratios.sh ./$(ANTMAN) ./$(GIANTMAN)
+
 clean:
 	rm -f *.gcda *.gcno property_failure.bin crash-* leak-* timeout-*
 	rm -rf fuzz_corpus
@@ -94,4 +97,5 @@ fclean: clean
 
 re: fclean all
 
-.PHONY: all unit cli robustness property tests_run fuzz clean fclean re
+.PHONY: all unit cli robustness property tests_run fuzz bench clean fclean \
+	re
