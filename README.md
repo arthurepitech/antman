@@ -151,6 +151,13 @@ Each push to `main` that passes every check publishes the web demo as a signed i
 only its files (`web/site.Dockerfile`), with a build provenance attestation. The server installs
 it after checking that the signature comes from this repository's workflow on `main`.
 
+## Third-party software
+
+What the web demo ships that the project did not write (the Emscripten runtime, musl libc and
+dlmalloc compiled into the WebAssembly, the fonts, the bundler's helpers):
+[THIRD-PARTY.md](THIRD-PARTY.md), and with the licence texts on the site's
+[Third-party software](https://antman.adsdevelopment.site/third-party.html) page.
+
 ## About
 
 Epitech project (first year, C programming module, 2023), started in a team of two. The 2023

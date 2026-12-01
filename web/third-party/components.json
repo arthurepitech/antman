@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Emscripten runtime",
+    "version": "7.0.1",
+    "license": "MIT OR NCSA",
+    "url": "https://github.com/emscripten-core/emscripten",
+    "shippedIn": "the JavaScript glue of antman and giantman, and libemcc and libstubs in their WebAssembly",
+    "licenseFile": "emscripten.txt"
+  },
+  {
+    "name": "musl libc, as adapted by Emscripten",
+    "version": "1.2.6",
+    "license": "MIT",
+    "url": "https://musl.libc.org",
+    "shippedIn": "32 objects of libc.a in the WebAssembly: open, read, write, close, stat and their helpers",
+    "licenseFile": "musl.txt"
+  },
+  {
+    "name": "dlmalloc",
+    "version": "2.8.6",
+    "license": "CC0-1.0",
+    "url": "https://gee.cs.oswego.edu/dl/html/malloc.html",
+    "shippedIn": "malloc and free in the WebAssembly",
+    "licenseFile": "dlmalloc.txt"
+  }
+]
