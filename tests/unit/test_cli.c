@@ -9,7 +9,7 @@
 #include <criterion/redirect.h>
 #include "cli.h"
 
-#define LYRICS "tests/fixtures/epitech/lyr/test_files_students-1-nw.lyr"
+#define LYRICS "tests/fixtures/samples/song.txt"
 
 static const cli_program_t PROGRAM = {"antman", "USAGE\n", 1 << 20,
     codec_compress};

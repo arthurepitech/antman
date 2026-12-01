@@ -1,7 +1,8 @@
 #!/bin/sh
 # Runs the real antman and giantman binaries: every fixture must come back
 # byte for byte, and every misuse must fail with exit code 84, a clear
-# message on the error output and nothing on the standard output.
+# message on the error output and nothing on the standard output. The
+# Epitech files are only checked when they are present locally.
 # Usage: sh tests/cli/run_cli.sh ./antman/antman ./giantman/giantman
 set -u
 antman=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
@@ -49,7 +50,8 @@ expect() {
     fi
 }
 
-for file in "$root"/fixtures/samples/* "$root"/fixtures/epitech/*/*; do
+for file in "$root"/fixtures/samples/* "$root"/fixtures/epitech-local/*/*; do
+    [ -f "$file" ] || continue
     case "$file" in
         */samples/*) types="1 2 3" ;;
         *) types=$(type_of "$file") ;;

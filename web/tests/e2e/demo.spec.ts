@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import { fileURLToPath } from "node:url";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const result = (page: Page) => page.getByRole("region", { name: "Result", exact: true });
 const picker = (page: Page) => page.getByRole("region", { name: "Choose a file", exact: true });
@@ -61,11 +63,13 @@ test.describe("once loaded", () => {
   test("compresses a file opened by the visitor, without uploading it", async ({ page }) => {
     const requests: string[] = [];
     page.on("request", (request) => requests.push(request.method()));
-    const fixture = fileURLToPath(new URL("../../../tests/fixtures/epitech/lyr/test_files_students-1-nw.lyr", import.meta.url));
-    await page.locator('input[type="file"]').setInputFiles(fixture);
-    await expect(result(page)).toContainText("antman test_files_students-1-nw.lyr 1");
-    await expect(result(page)).toContainText("All 373 bytes came back");
-    await expect(picker(page).getByRole("group", { name: "Your files" }).getByRole("radio", { name: "test_files_students-1-nw.lyr" })).toBeChecked();
+    const folder = mkdtempSync(join(tmpdir(), "antman-e2e-"));
+    const notes = join(folder, "visitor-notes.txt");
+    writeFileSync(notes, "Notes written by the browser test.\n".repeat(20));
+    await page.locator('input[type="file"]').setInputFiles(notes);
+    await expect(result(page)).toContainText("antman visitor-notes.txt 1");
+    await expect(result(page)).toContainText("All 700 bytes came back");
+    await expect(picker(page).getByRole("group", { name: "Your files" }).getByRole("radio", { name: "visitor-notes.txt" })).toBeChecked();
     expect(requests.filter((method) => method !== "GET")).toEqual([]);
   });
 

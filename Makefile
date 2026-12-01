@@ -35,9 +35,7 @@ SANITIZE	=	-fsanitize=address,undefined -fno-sanitize-recover=all -g
 SANITIZE_RUN	=	ASAN_OPTIONS=detect_stack_use_after_return=0
 # Criterion's headers are not pedantic C11 clean, and tests compare enums.
 TEST_FLAGS	=	-Wno-pedantic -Wno-conversion -Wno-sign-conversion
-DAMAGED		=	tests/fixtures/samples/* tests/fixtures/epitech/lyr/* \
-				tests/fixtures/epitech/html/test_files_students-2-Hacker_News.html \
-				tests/fixtures/epitech/ppm/test_files_students-3-Kureuil.ppm
+DAMAGED		=	tests/fixtures/samples/*
 FUZZ_TIME	?=	60
 
 all: $(ANTMAN) $(GIANTMAN)

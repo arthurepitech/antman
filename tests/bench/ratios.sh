@@ -1,10 +1,13 @@
 #!/bin/sh
 # Compressed sizes of antman next to gzip -9, bzip2 -9 and xz -9, on the
-# files Epitech gave for the project and on the Canterbury corpus (downloaded
-# once, checked against its SHA-256). Every antman result is decompressed
-# and compared before it is counted. Prints Markdown tables: one row per
-# file, then one per group. Sizes are in percent of the original (lower is
-# better). Usage: sh tests/bench/ratios.sh ./antman/antman ./giantman/giantman
+# generated samples and on the Canterbury corpus, downloaded once from its
+# official site and checked against its SHA-256 (it is not redistributed
+# here). The Epitech files are added when present in
+# tests/fixtures/epitech-local, which is never published. Every antman result
+# is decompressed and compared before it is counted. Prints Markdown tables:
+# one row per group, then one per file. Sizes are in percent of the original
+# (lower is better).
+# Usage: sh tests/bench/ratios.sh ./antman/antman ./giantman/giantman
 set -eu
 export LC_ALL=C
 antman=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
@@ -35,11 +38,18 @@ size() {
     wc -c | tr -d ' '
 }
 
-for file in "$root"/tests/fixtures/epitech/*/* "$cache"/*; do
+local="local, not published"
+for file in "$root"/tests/fixtures/samples/* "$cache"/* "$root"/tests/fixtures/epitech-local/*/*; do
+    [ -f "$file" ] || continue
     case "$file" in
-        */epitech/ppm/*) type=3 group="Epitech PPM images" ;;
-        */epitech/html/*) type=2 group="Epitech HTML pages" ;;
-        */epitech/*) type=1 group="Epitech song lyrics" ;;
+        */epitech-local/ppm/*) type=3 group="Epitech PPM images ($local)" ;;
+        */epitech-local/html/*) type=2 group="Epitech HTML pages ($local)" ;;
+        */epitech-local/*) type=1 group="Epitech song lyrics ($local)" ;;
+        */samples/broken.ppm | */samples/*.bin | */samples/empty.txt | */samples/one-byte.txt)
+            type=$([ "${file##*.}" = ppm ] && echo 3 || echo 1) group="Samples: edge cases" ;;
+        */samples/*.ppm) type=3 group="Samples: PPM images" ;;
+        */samples/*.html) type=2 group="Samples: text and HTML" ;;
+        */samples/*) type=1 group="Samples: text and HTML" ;;
         *.html) type=2 group="Canterbury corpus" ;;
         *) type=1 group="Canterbury corpus" ;;
     esac
@@ -55,21 +65,29 @@ for file in "$root"/tests/fixtures/epitech/*/* "$cache"/*; do
 done > "$work/sizes"
 
 awk -F '|' '
-function pct(a, b) { return sprintf("%.1f %%", 100 * a / b) }
+function pct(a, b) { return b == 0 ? "-" : sprintf("%.1f %%", 100 * a / b) }
 {
     print "| " $2 " | " $3 " | " $4 " | " pct($5, $4) " | " pct($6, $4) " | " pct($7, $4) " | " pct($8, $4) " |" > "/dev/stderr"
     if (!($1 in o)) order[++groups] = $1
     count[$1]++; o[$1] += $4; a[$1] += $5; g[$1] += $6; b[$1] += $7; x[$1] += $8
-    to += $4; ta += $5; tg += $6; tb += $7; tx += $8
+    if (index($1, "not published") == 0) {
+        n++; to += $4; ta += $5; tg += $6; tb += $7; tx += $8
+    }
 }
 END {
     print "| Files | Original | antman | gzip -9 | bzip2 -9 | xz -9 |"
     print "|---|---:|---:|---:|---:|---:|"
     for (i = 1; i <= groups; i++) {
         k = order[i]
+        if (index(k, "not published") > 0) continue
         print "| " k " (" count[k] ") | " o[k] " | " pct(a[k], o[k]) " | " pct(g[k], o[k]) " | " pct(b[k], o[k]) " | " pct(x[k], o[k]) " |"
     }
-    print "| **All** (" NR ") | " to " | " pct(ta, to) " | " pct(tg, to) " | " pct(tb, to) " | " pct(tx, to) " |"
+    print "| **All published** (" n ") | " to " | " pct(ta, to) " | " pct(tg, to) " | " pct(tb, to) " | " pct(tx, to) " |"
+    for (i = 1; i <= groups; i++) {
+        k = order[i]
+        if (index(k, "not published") == 0) continue
+        print "| " k " (" count[k] ") | " o[k] " | " pct(a[k], o[k]) " | " pct(g[k], o[k]) " | " pct(b[k], o[k]) " | " pct(x[k], o[k]) " |"
+    }
 }' "$work/sizes" 2> "$work/files"
 echo
 echo "| File | Type | Original | antman | gzip -9 | bzip2 -9 | xz -9 |"

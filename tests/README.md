@@ -2,7 +2,7 @@
 
 | Folder | Content |
 |---|---|
-| `fixtures/epitech/` | The files given with the subject: song lyrics, HTML pages, PPM images |
+| `fixtures/epitech-local/` | Not in the repository (ignored by git): the files given with the subject, copied by hand |
 | `fixtures/samples/` | Samples written by `fixtures/make_samples.py`, one per type and edge case, also served by the web demo |
 | `unit/` | Criterion unit tests of every module of `lib/` |
 | `cli/` | `run_cli.sh`: the real binaries, round trips and every misuse |
@@ -21,6 +21,21 @@ make bench          # downloads the Canterbury corpus once (SHA-256 checked)
 
 On macOS, Criterion comes from Homebrew: `make unit CPPFLAGS="-Iinclude -I/opt/homebrew/include"
 LDFLAGS="-L/opt/homebrew/lib"`.
+
+## The Epitech files, locally
+
+The subject comes with test files (song lyrics, saved web pages, pictures) that belong to others
+and to Epitech's course material: they are never committed. To use them, copy them by hand from
+the Epitech repository of the project:
+
+```
+tests/fixtures/epitech-local/lyr/   the .lyr files (type 1)
+tests/fixtures/epitech-local/html/  the .html files (type 2)
+tests/fixtures/epitech-local/ppm/   the .ppm files (type 3)
+```
+
+`make cli` then also round trips each of them with its type, and `make bench` adds them to its
+tables, marked "local, not published". Every test passes without them.
 
 ## Rebuilding the samples
 

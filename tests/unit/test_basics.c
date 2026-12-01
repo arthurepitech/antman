@@ -55,9 +55,9 @@ Test(read_file, reads_a_whole_file)
 {
     byte_buffer_t content;
 
-    cr_assert_eq(read_file("tests/fixtures/epitech/lyr/"
-        "test_files_students-1-nw.lyr", 1 << 20, &content), 0);
-    cr_assert_eq(content.size, 373);
+    cr_assert_eq(read_file("tests/fixtures/samples/song.txt", 1 << 20,
+        &content), 0);
+    cr_assert_eq(content.size, 1118);
     buffer_free(&content);
 }
 
@@ -68,8 +68,8 @@ Test(read_file, reports_errno_values)
     cr_assert_eq(read_file("tests/no_such_file", 1 << 20, &content), ENOENT);
     cr_assert_null(content.data);
     cr_assert_eq(read_file("tests", 1 << 20, &content), EISDIR);
-    cr_assert_eq(read_file("tests/fixtures/epitech/lyr/"
-        "test_files_students-1-nw.lyr", 100, &content), EFBIG);
+    cr_assert_eq(read_file("tests/fixtures/samples/song.txt", 100, &content),
+        EFBIG);
     cr_assert_null(content.data);
 }
 
