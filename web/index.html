@@ -152,8 +152,10 @@
             <article class="rules__card rules__card--wide">
               <h3>Checked on every push</h3>
               <p class="rules__intro">
-                CI builds the two programs for x86-64 Linux with their Makefiles, runs every rule,
-                then lists the functions each program imports from the C library.
+                CI builds the two programs for x86-64 Linux with their Makefiles, in a Debian image
+                pinned by digest (Debian's compiler adds no fortified or stack check calls of its
+                own), runs every rule, then lists the functions each program imports from the C
+                library.
               </p>
               <div id="subject-check"><p class="check__pending">Reading the recording of the check…</p></div>
             </article>

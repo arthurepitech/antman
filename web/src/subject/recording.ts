@@ -15,6 +15,8 @@ export interface Recording {
   commit: string;
   runner: string;
   compiler: string;
+  /** The container image the binaries were built in, pinned by digest; empty when none. */
+  image: string;
   binaries: string[];
   functions: ImportedFunction[];
   startup: string[];
@@ -63,6 +65,7 @@ export function parseRecording(raw: unknown): Recording | null {
     commit: raw.commit,
     runner: raw.runner,
     compiler: raw.compiler,
+    image: isString(raw.image) ? raw.image : "",
     binaries: binaries.map((binary) => binary.binary),
     functions: [...merged.values()].sort((a, b) => a.name.localeCompare(b.name)),
     startup: [...new Set(binaries.flatMap((binary) => binary.startup))].sort(),
@@ -84,6 +87,13 @@ export function subjectCheck(raw: unknown, buildCommit: string | undefined): Sub
 
 export function shortSha(commit: string): string {
   return commit.slice(0, 7);
+}
+
+/** "debian:13-slim (sha256:8aa5a7bf5a19)": the name, and enough of the digest to compare. */
+export function imageLabel(image: string): string {
+  const [name, digest] = image.split("@");
+  if (name === undefined || name === "") return "";
+  return digest === undefined ? name : `${name} (${digest.slice(0, 19)})`;
 }
 
 /** "14 functions imported, all authorized by the subject", or how many are not. */

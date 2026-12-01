@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { parseNames, parseRecording, shortSha, subjectCheck, summary } from "../../src/subject/recording";
+import { imageLabel, parseNames, parseRecording, shortSha, subjectCheck, summary } from "../../src/subject/recording";
 
 const COMMIT = "0123456789abcdef0123456789abcdef01234567";
 const SEVEN = ["close", "free", "malloc", "open", "read", "stat", "write"];
@@ -88,6 +88,15 @@ describe("summary", () => {
 
   it("shortens a commit like git does", () => {
     expect(shortSha(COMMIT)).toBe("0123456");
+  });
+
+  it("names the image of the build, with the start of its digest", () => {
+    const image = "debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0";
+    expect(parseRecording(recording({ image }))?.image).toBe(image);
+    expect(parseRecording(recording())?.image).toBe("");
+    expect(imageLabel(image)).toBe("debian:13-slim (sha256:8aa5a7bf5a19)");
+    expect(imageLabel("debian:13-slim")).toBe("debian:13-slim");
+    expect(imageLabel("")).toBe("");
   });
 });
 

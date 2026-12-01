@@ -152,6 +152,7 @@ test.describe("the subject", () => {
     if (process.env.EXPECT_FUNCTIONS === "1") {
       await expect(check).toHaveAttribute("data-state", "verified");
       await expect(check).toContainText("7 functions imported, all authorized by the subject");
+      await expect(check).toContainText("debian:13-slim");
       await expect(check.getByRole("list", { name: "Makefile rules" }).getByRole("listitem")).not.toHaveCount(0);
       await expect(check.locator(".fn--refused")).toHaveCount(0);
     } else {

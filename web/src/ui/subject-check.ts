@@ -1,4 +1,4 @@
-import { shortSha, summary, type ImportedFunction, type Recording, type SubjectCheck } from "../subject/recording";
+import { imageLabel, shortSha, summary, type ImportedFunction, type Recording, type SubjectCheck } from "../subject/recording";
 import { h } from "./dom";
 
 const ACTIONS_URL = "https://github.com/arthurepitech/antman/actions/workflows/ci.yml";
@@ -40,7 +40,7 @@ function functionItem(entry: ImportedFunction, binaries: number): HTMLElement {
 function details(recording: Recording): HTMLElement[] {
   const binaries = recording.binaries.length;
   return [
-    h("p", { class: "check__meta" }, `${recording.binaries.join(" and ")}, built with the project's Makefiles on ${recording.runner}, ${recording.compiler}.`),
+    h("p", { class: "check__meta" }, `${recording.binaries.join(" and ")}, built with the project's Makefiles${recording.image === "" ? "" : ` in the ${imageLabel(recording.image)} image`} on ${recording.runner}, ${recording.compiler}.`),
     h("p", { class: "check__summary" }, `${summary(recording)}.`),
     h("ul", { class: "check__functions", "aria-label": "Imported functions" }, ...recording.functions.map((entry) => functionItem(entry, binaries))),
     h("h4", {}, "Makefile rules, each run in CI"),
