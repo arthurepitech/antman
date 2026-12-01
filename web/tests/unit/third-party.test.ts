@@ -1,67 +1,106 @@
-import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { listedPackages, npmComponents, ownLicense, packageOf, renderPage } from "../../build/third-party";
+import { escapeHtml, licenceText, packageOf, renderHtml, renderMarkdown, staleEntries, type Component } from "../../scripts/third-party";
 
-const WEB = fileURLToPath(new URL("../../", import.meta.url));
+const modules = fileURLToPath(new URL("../../node_modules/", import.meta.url));
+
+const component = (changes: Partial<Component> = {}): Component => ({
+  source: "declared",
+  name: "musl libc",
+  part: "The C library",
+  version: "1.2.6",
+  licence: "MIT",
+  url: "https://musl.libc.org",
+  text: "Copyright © 2005-2020 Rich Felker, et al.",
+  ...changes,
+});
 
 describe("packageOf", () => {
-  it("names the npm package of a bundled file", () => {
-    expect(packageOf("/repo/web/node_modules/@fontsource/jetbrains-mono/files/a.woff2")).toBe("@fontsource/jetbrains-mono");
-    expect(packageOf("/repo/web/node_modules/vite/dist/client/env.mjs")).toBe("vite");
-    expect(packageOf("/repo/node_modules/a/node_modules/b/index.js?v=1")).toBe("b");
+  it("names the npm package of a module or an asset", () => {
+    expect(packageOf("/repo/web/node_modules/@fontsource/jetbrains-mono/latin-400.css")).toBe("@fontsource/jetbrains-mono");
+    expect(packageOf("node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")).toBe("@fontsource-variable/inter");
+    expect(packageOf("/repo/node_modules/a/node_modules/b/index.js")).toBe("b");
   });
 
-  it("knows the helpers Vite and Rolldown add under virtual ids", () => {
-    expect(packageOf("\0vite/modulepreload-polyfill.js")).toBe("vite");
+  it("knows the helpers the bundler writes into the page", () => {
+    expect(packageOf("\0vite/preload-helper.js")).toBe("vite");
     expect(packageOf("__vite-browser-external")).toBe("vite");
     expect(packageOf("\0rolldown/runtime.js")).toBe("rolldown");
   });
 
-  it("leaves our own files out, and refuses a module it cannot place", () => {
+  it("leaves the project's own files out", () => {
     expect(packageOf("/repo/web/src/main.ts")).toBeNull();
+    expect(packageOf("/repo/subject/allowed-functions.txt?raw")).toBeNull();
     expect(packageOf("src/wasm/antman.wasm")).toBeNull();
-    expect(packageOf("index.html")).toBeNull();
-    expect(() => packageOf("\0some-plugin/helper.js")).toThrow(/cannot tell where/);
   });
 });
 
-describe("listedPackages", () => {
-  it("reads the npm table of THIRD-PARTY.md only", () => {
-    const markdown = "## Compiled\n\n| musl | 1.2.5 | MIT |\n\n## Bundled npm packages\n\n| Package | Version |\n|---|---|\n| `vite` | 8.4.0 | MIT |\n| `rolldown` | 1.0.0 | MIT |\n";
-    expect([...listedPackages(markdown)]).toEqual([
-      ["vite", "8.4.0"],
-      ["rolldown", "1.0.0"],
+describe("licenceText", () => {
+  it("reads the licence of a package", () => {
+    expect(licenceText(`${modules}@fontsource/jetbrains-mono`)).toContain("SIL OPEN FONT LICENSE");
+  });
+
+  it("keeps only the package's own licence when it appends those it bundles for itself", () => {
+    const vite = licenceText(`${modules}vite`);
+    expect(vite).toContain("Permission is hereby granted");
+    expect(vite).not.toContain("Licenses of bundled dependencies");
+  });
+
+  it("says which package has no licence file", () => {
+    expect(() => licenceText(fileURLToPath(new URL(".", import.meta.url)))).toThrow(/no licence file/);
+  });
+});
+
+describe("rendering", () => {
+  it("escapes every text that reaches the page", () => {
+    expect(escapeHtml(`<a href="x">&</a>`)).toBe("&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;");
+    const html = renderHtml([component({ text: "<script>alert(1)</script>" })]);
+    expect(html).not.toContain("<script>");
+    expect(html).toContain("&lt;script&gt;");
+  });
+
+  it("links an https upstream only, and explains a missing text", () => {
+    const html = renderHtml([component(), component({ name: "dlmalloc", url: "javascript:alert(1)", text: null, note: "Public domain." })]);
+    expect(html).toContain('<a href="https://musl.libc.org">');
+    expect(html).not.toContain('href="javascript:');
+    expect(html).toContain("<p>Public domain.</p>");
+    expect(html).toContain('id="musl-libc"');
+  });
+
+  it("writes one row of THIRD-PARTY.md per component, without the npm versions", () => {
+    const markdown = renderMarkdown([component(), npm()]);
+    expect(markdown).toContain("| musl libc | 1.2.6 | MIT | https://musl.libc.org | The C library |");
+    expect(markdown).toContain("| vite | MIT | https://github.com/vitejs/vite | Code bundled into the page's JavaScript |");
+    expect(markdown).not.toContain("8.4.0");
+  });
+});
+
+const npm = (changes: Partial<Component> = {}): Component =>
+  component({ source: "npm", name: "vite", version: "8.4.0", url: "https://github.com/vitejs/vite", part: "Code bundled into the page's JavaScript", ...changes });
+
+describe("staleEntries", () => {
+  const committed = renderMarkdown([component(), npm()]);
+
+  it("lets an npm version bump through", () => {
+    expect(staleEntries(committed, [component(), npm({ version: "8.5.0" })])).toEqual([]);
+  });
+
+  it("stops a new package, a licence change and a package no longer shipped", () => {
+    expect(staleEntries(committed, [component(), npm(), npm({ name: "left-pad", url: "https://github.com/left-pad/left-pad" })])).toEqual([
+      "missing | left-pad | MIT | https://github.com/left-pad/left-pad | Code bundled into the page's JavaScript |",
     ]);
+    expect(staleEntries(committed, [component(), npm({ licence: "ISC" })])).toEqual([
+      "missing | vite | ISC | https://github.com/vitejs/vite | Code bundled into the page's JavaScript |",
+      "no longer shipped | vite | MIT | https://github.com/vitejs/vite | Code bundled into the page's JavaScript |",
+    ]);
+    expect(staleEntries(committed, [component()])).toHaveLength(1);
   });
 
-  it("matches the repository's THIRD-PARTY.md with the lockfile", () => {
-    const listed = listedPackages(readFileSync(new URL("../../../THIRD-PARTY.md", import.meta.url), "utf8"));
-    const components = npmComponents(WEB, listed.keys());
-    for (const component of components) expect(listed.get(component.name)).toBe(component.version);
-    expect(components.map((component) => component.name)).toEqual(expect.arrayContaining(["@fontsource-variable/inter", "@fontsource/jetbrains-mono", "vite"]));
-  });
-});
-
-describe("npmComponents", () => {
-  it("takes the version and licence from the lockfile, and the licence text from the package", () => {
-    const [inter] = npmComponents(WEB, ["@fontsource-variable/inter"]);
-    expect(inter).toMatchObject({ name: "@fontsource-variable/inter", license: "OFL-1.1", shippedIn: "the fonts of the page" });
-    expect(inter?.text).toMatch(/SIL OPEN FONT LICENSE/i);
+  it("keeps checking the versions kept by hand", () => {
+    expect(staleEntries(committed, [component({ version: "1.2.7" }), npm()])).toHaveLength(2);
   });
 
-  it("keeps only Vite's own licence, not those of its Node side dependencies", () => {
-    expect(ownLicense("vite", "MIT License\nVite\n\n# Licenses of bundled dependencies\nother")).toBe("MIT License\nVite");
-    expect(ownLicense("rolldown", " MIT \n")).toBe("MIT");
-  });
-});
-
-describe("renderPage", () => {
-  it("escapes the texts it shows", () => {
-    const page = renderPage([{ name: "a <b>", version: "1", license: "MIT", url: "https://example.org/x", shippedIn: "here", text: "Copyright <me> & co" }], "assets/index.css");
-    expect(page).toContain("a &lt;b&gt;");
-    expect(page).toContain("Copyright &lt;me&gt; &amp; co");
-    expect(page).toContain('href="./assets/index.css"');
-    expect(page).not.toContain("<script");
+  it("stops a file whose table is right but whose text changed", () => {
+    expect(staleEntries(committed.replace("Third-party software", "Software"), [component(), npm()])).toEqual(["the text around the tables"]);
   });
 });

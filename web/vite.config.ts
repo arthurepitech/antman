@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
-import { thirdParty } from "./build/third-party.ts";
+import { thirdParty } from "./scripts/third-party.ts";
 
 export default defineConfig({
   base: "./",
@@ -10,6 +10,7 @@ export default defineConfig({
   build: {
     target: "es2022",
     assetsInlineLimit: 0,
+    rolldownOptions: { input: { index: "index.html", "third-party": "third-party.html" } },
   },
   test: {
     include: ["tests/unit/**/*.test.ts", "tests/integration/**/*.test.ts"],

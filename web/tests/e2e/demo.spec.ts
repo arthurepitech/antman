@@ -191,30 +191,59 @@ test.describe("on a phone under 480 px", () => {
   });
 });
 
-test.describe("the third-party software page", () => {
-  const COMPONENTS = ["Emscripten runtime", "musl libc, as adapted by Emscripten", "dlmalloc", "@fontsource-variable/inter", "@fontsource/jetbrains-mono", "rolldown", "vite"];
+test.describe("third-party software", () => {
+  const headerLinks = (page: Page) =>
+    page.getByRole("list", { name: "Elsewhere" }).getByRole("link").evaluateAll((links) => links.map((link) => [link.getAttribute("href"), link.getAttribute("aria-label")]));
 
-  test("is linked from the footer and lists every component with its licence text", async ({ page }) => {
+  test("the footer links to what the page ships, with the licence texts", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("contentinfo").getByRole("link", { name: "Third-party software" }).click();
     await expect(page).toHaveURL(/third-party\.html$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Third-party software");
-    const table = page.getByRole("region", { name: "Components" });
-    for (const name of COMPONENTS) await expect(table.getByRole("rowheader", { name, exact: true })).toHaveCount(1);
-    await expect(page.locator(".notice")).toHaveCount(COMPONENTS.length);
-    await expect(page.locator(".notice pre").filter({ hasText: "Rich Felker" })).toHaveCount(1);
-    await expect(page.locator(".notice pre").filter({ hasText: "SIL Open Font License" })).toHaveCount(2);
+    for (const name of ["Emscripten runtime", "musl libc", "dlmalloc", "@fontsource-variable/inter", "@fontsource/jetbrains-mono", "rolldown", "vite"])
+      await expect(page.getByRole("main").getByRole("link", { name, exact: true })).toBeVisible();
+    await expect(page.locator("#emscripten-runtime pre")).toContainText("Permission is hereby granted");
+    await expect(page.locator("#musl-libc pre")).toContainText("Rich Felker");
+    await expect(page.locator("#dlmalloc")).toContainText("public domain");
+    await expect(page.locator("#fontsource-jetbrains-mono pre")).toContainText("SIL OPEN FONT LICENSE");
   });
 
-  test.describe("on a 360 px wide phone", () => {
-    test.use({ viewport: { width: 360, height: 780 } });
+  test("keeps the full header, and the back row under it at the left of the content", async ({ page }) => {
+    await page.goto("/");
+    const home = await headerLinks(page);
+    await page.goto("/third-party.html");
+    expect(await headerLinks(page)).toEqual(home);
+    const back = page.getByRole("link", { name: "Back to the demo" });
+    await expect(page.locator(".page > *").first()).toHaveClass("back-row");
+    const [header, button, content] = await Promise.all([page.locator(".topbar").boundingBox(), back.boundingBox(), page.getByRole("main").boundingBox()]);
+    expect(button?.x).toBe(content?.x);
+    expect(button?.y).toBeGreaterThan((header?.y ?? 0) + (header?.height ?? 0));
+    expect(button?.y).toBeLessThan(content?.y ?? 0);
+    expect(button?.height).toBe(44);
+    await back.click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("antman");
+  });
+});
 
-    test("never scrolls sideways: the table and the texts wrap or scroll inside", async ({ page }) => {
-      await page.goto("/third-party.html");
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Third-party software");
-      expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+test.describe("third-party software on small screens", () => {
+  for (const width of [360, 320]) {
+    test.describe(`${width} px wide`, () => {
+      test.use({ viewport: { width, height: 740 } });
+
+      test("shows the header, the back row, and no sideways scrolling", async ({ page }) => {
+        await page.goto("/third-party.html");
+        for (const name of [/The Epitech subject/, /Source code on GitHub/, /on LinkedIn/]) await expect(page.getByRole("link", { name })).toBeVisible();
+        const back = page.getByRole("link", { name: "Back to the demo" });
+        await expect(back).toBeVisible();
+        const box = await back.boundingBox();
+        expect(box?.height).toBe(44);
+        // Under 360 px only the icon shows, in a 44 px square; the name stays.
+        if (width < 360) expect(box?.width).toBe(44);
+        else await expect(back.getByText("Back", { exact: true })).toBeVisible();
+        expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+      });
     });
-  });
+  }
 });
 
 test("the header links to the source code and to LinkedIn, in a new tab", async ({ page }) => {

@@ -1,26 +1,34 @@
 [
   {
     "name": "Emscripten runtime",
+    "part": "The JavaScript glue of antman and giantman, and Emscripten's system libraries in their WebAssembly",
     "version": "7.0.1",
-    "license": "MIT OR NCSA",
+    "licence": "MIT",
     "url": "https://github.com/emscripten-core/emscripten",
-    "shippedIn": "the JavaScript glue of antman and giantman, and libemcc and libstubs in their WebAssembly",
-    "licenseFile": "emscripten.txt"
+    "text": "emscripten.txt",
+    "shippedWith": "src/wasm/",
+    "pinnedIn": {
+      "file": "Makefile",
+      "pattern": "emscripten/emsdk:([0-9.]+)"
+    }
   },
   {
-    "name": "musl libc, as adapted by Emscripten",
+    "name": "musl libc",
+    "part": "The C library compiled into the WebAssembly, as modified by Emscripten 7.0.1",
     "version": "1.2.6",
-    "license": "MIT",
+    "licence": "MIT",
     "url": "https://musl.libc.org",
-    "shippedIn": "32 objects of libc.a in the WebAssembly: open, read, write, close, stat and their helpers",
-    "licenseFile": "musl.txt"
+    "text": "musl.txt",
+    "shippedWith": "src/wasm/"
   },
   {
     "name": "dlmalloc",
+    "part": "The memory allocator compiled into the WebAssembly by Emscripten 7.0.1",
     "version": "2.8.6",
-    "license": "CC0-1.0",
+    "licence": "CC0-1.0",
     "url": "https://gee.cs.oswego.edu/dl/html/malloc.html",
-    "shippedIn": "malloc and free in the WebAssembly",
-    "licenseFile": "dlmalloc.txt"
+    "text": null,
+    "note": "Released to the public domain: no notice is required.",
+    "shippedWith": "src/wasm/"
   }
 ]
