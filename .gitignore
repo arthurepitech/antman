@@ -1,0 +1,17 @@
+antman/antman
+giantman/giantman
+unit_tests
+robustness_tests
+property_tests
+property_failure.bin
+fuzz_giantman
+fuzz_round_trip
+fuzz_corpus/
+crash-*
+leak-*
+timeout-*
+*.o
+*.gcda
+*.gcno
+*.dSYM/
+.DS_Store
