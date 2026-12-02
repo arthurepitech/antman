@@ -161,5 +161,5 @@ the build fails when a component, a licence or an upstream changes, never on an 
 
 ## About
 
-Epitech project (first year, C programming module, 2023), in a team of two: the compressor,
-the decompressor, their format, the tests, and the web demo.
+Epitech project (first year, C programming module, 2023), written alone: the compressor, the
+decompressor, their format, the tests, and the web demo.
